@@ -3,6 +3,7 @@ package space.astro.api.central.services
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.springframework.security.web.util.matcher.IpAddressMatcher
 import org.springframework.stereotype.Service
 import space.astro.api.central.models.mcp.McpClientMetadata
 import tools.jackson.databind.JsonNode
@@ -133,7 +134,7 @@ class McpClientMetadataService(
                 throw InvalidClientMetadataException("The host of the client_id can't be resolved")
             }
 
-        if (addresses.any { isLocalAddress(it) || it.isMulticastAddress || isUniqueLocalIpv6(it) }) {
+        if (addresses.any { isLocalAddress(it) || it.isMulticastAddress || isUniqueLocalIpv6(it) || isSpecialRange(it) }) {
             throw InvalidClientMetadataException("The host of the client_id is not public")
         }
 
@@ -142,6 +143,13 @@ class McpClientMetadataService(
 
     private fun isLocalAddress(address: InetAddress) =
         address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress || address.isSiteLocalAddress
+
+    // carrier-grade NAT (also used by overlay networks), "this network", benchmarking, reserved and NAT64
+    private val specialRanges =
+        listOf("0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "198.18.0.0/15", "240.0.0.0/4", "64:ff9b::/96")
+            .map { IpAddressMatcher(it) }
+
+    private fun isSpecialRange(address: InetAddress) = specialRanges.any { it.matches(address.hostAddress) }
 
     private fun isUniqueLocalIpv6(address: InetAddress) = address.address.size == 16 && (address.address[0].toInt() and 0xfe) == 0xfc
 

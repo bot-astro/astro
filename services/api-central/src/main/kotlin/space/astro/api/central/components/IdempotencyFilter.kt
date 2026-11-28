@@ -54,7 +54,9 @@ class IdempotencyFilter(
         const val REPLAYED_HEADER = "Idempotent-Replayed"
 
         private const val MAX_KEY_LENGTH = 255
-        private val IN_PROGRESS_TTL: Duration = Duration.ofMinutes(1)
+
+        // longer than any request can run, a retry must never run the operation a second time
+        private val IN_PROGRESS_TTL: Duration = Duration.ofMinutes(10)
         private val RESULT_TTL: Duration = Duration.ofHours(24)
     }
 

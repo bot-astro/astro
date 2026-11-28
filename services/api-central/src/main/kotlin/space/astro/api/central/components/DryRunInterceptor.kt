@@ -33,7 +33,10 @@ class DryRunInterceptor :
         response: HttpServletResponse,
         handler: Any,
     ): Boolean {
-        if (request.getParameter("dryRun") == "true" &&
+        // Spring binds 1, yes, on... to true too, so anything but an explicit false is refused
+        val dryRun = request.getParameter("dryRun")
+        if (dryRun != null &&
+            !dryRun.equals("false", ignoreCase = true) &&
             (handler as? HandlerMethod)?.hasMethodAnnotation(SupportsDryRun::class.java) != true
         ) {
             throw ABadRequestException("dryRun is not supported by this endpoint, nothing was changed.", param = "dryRun")
