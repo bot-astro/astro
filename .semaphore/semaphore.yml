@@ -158,6 +158,7 @@ blocks:
             - cache delete gradle-wrapper_mcp-generate
             - cache store gradle-caches_mcp-generate ~/.gradle/caches
             - cache store gradle-wrapper_mcp-generate ~/.gradle/wrapper
+
   # mcp-server
   - name: Build, test and push mcp-server
     dependencies: []

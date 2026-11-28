@@ -119,11 +119,7 @@ Tests: `OAuthServerFlowTest` (`@SpringBootTest`, Testcontainers Mongo and Redis,
 
 Not done yet:
 
-- Set `CA__PUBLIC_URL` (issuer) and `CA__MCP_RESOURCE_URL` in api-central and the matching variables of the MCP server in each environment, and deploy it (no Dockerfile or manifests yet).
-- Set `CA__PUBLIC_URL` (issuer) and `CA__MCP_RESOURCE_URL` in api-central and the matching variables of the MCP server in each environment, and deploy it (no k8s manifests yet).
-- No endpoint for the user to see and revoke grants, and no RFC 7009 revocation (the grant can only be deleted from Redis).
-- A reused authorization code does not revoke the tokens it produced.
-- No tests, api-central has no test setup. The hardening above was only compiled and linted on the api-central side, the MCP server side is covered by `npm test`.
+- Set `CA__PUBLIC_URL` (issuer) and `CA__MCP_RESOURCE_URL` in api-central and the matching variables of the MCP server in each environment, and deploy it (manifests in bot-astro/infra).
 
 ## API conventions
 
