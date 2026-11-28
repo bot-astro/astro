@@ -127,6 +127,30 @@ class OAuthServerFlowTest {
     }
 
     @Test
+    fun `a loopback redirect URI matches on any port`() {
+        val nativeClientId = "https://native.example/oauth/metadata.json"
+        given(mcpClientMetadataService.fetch(nativeClientId))
+            .willReturn(McpClientMetadata(nativeClientId, "Native Client", listOf("http://localhost/callback")))
+
+        fun authorizeStatus(redirectUri: String) =
+            mockMvc
+                .perform(
+                    get("/oauth/authorize")
+                        .param("client_id", nativeClientId)
+                        .param("redirect_uri", redirectUri)
+                        .param("response_type", "code")
+                        .param("code_challenge", "challenge")
+                        .param("code_challenge_method", "S256")
+                        .param("scope", "guilds:read"),
+                ).andReturn()
+                .response.status
+
+        assertEquals(302, authorizeStatus("http://localhost:51587/callback"))
+        assertEquals(400, authorizeStatus("http://localhost:51587/other"))
+        assertEquals(400, authorizeStatus("http://127.0.0.1:51587/callback"))
+    }
+
+    @Test
     fun `consent can reduce the scopes and can be denied`() {
         val (code, _) = authorize("guilds:write", grantedScope = "guilds:read")
         val tokens = exchangeCode(code)

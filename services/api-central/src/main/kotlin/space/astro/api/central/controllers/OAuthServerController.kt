@@ -81,7 +81,7 @@ class OAuthServerController(
                 return errorPage("Invalid client: ${e.message}")
             }
 
-        if (redirectUri !in client.redirectUris) {
+        if (client.redirectUris.none { isSameRedirectUri(it, redirectUri) }) {
             return errorPage("The redirect_uri is not registered by the client.")
         }
 
@@ -333,6 +333,23 @@ class OAuthServerController(
             .cacheControl(CacheControl.noStore())
             .header("Referrer-Policy", "no-referrer")
             .build()
+    }
+
+    /**
+     * Native clients listen on a random port, so for a loopback redirect URI any port matches (RFC 8252 7.3)
+     */
+    private fun isSameRedirectUri(
+        registered: String,
+        requested: String,
+    ): Boolean {
+        if (registered == requested) return true
+
+        val registeredUri = runCatching { URI(registered) }.getOrNull() ?: return false
+        val requestedUri = runCatching { URI(requested) }.getOrNull() ?: return false
+        val isHttpLoopback = registeredUri.scheme == "http" && registeredUri.host in setOf("localhost", "127.0.0.1", "[::1]")
+        val withoutPort = { uri: URI -> URI(uri.scheme, uri.userInfo, uri.host, -1, uri.path, uri.query, uri.fragment) }
+
+        return isHttpLoopback && withoutPort(requestedUri) == withoutPort(registeredUri)
     }
 
     private fun errorPage(message: String) =
