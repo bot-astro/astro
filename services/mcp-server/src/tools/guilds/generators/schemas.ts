@@ -10,16 +10,44 @@ export const CommandsSettingsPatch: JSONObject = {
   "description": "Any subset of the fields of `CommandsSettings`. Fields that are left out are not changed, null resets a field to its default.",
   "properties": {
     "max_bitrate": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "max_user_limit": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "min_bitrate": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "min_user_limit": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "type": "object"
@@ -31,15 +59,21 @@ export const CommandsSettingsPatch: JSONObject = {
 export const GeneratorCreateBody: JSONObject = {
   "properties": {
     "category_id": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "name": {
       "type": "string"
     }
   },
   "required": [
-    "name",
-    "category_id"
+    "name"
   ],
   "type": "object"
 };
@@ -57,16 +91,44 @@ export const GeneratorSettingsPatch: JSONObject = {
       "type": "boolean"
     },
     "bitrate": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "category": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "chat_category": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "chat_interface": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "chat_nsfw": {
       "type": "boolean"
@@ -80,10 +142,24 @@ export const GeneratorSettingsPatch: JSONObject = {
       "type": "string"
     },
     "chat_slowmode": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "chat_topic": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "commands_settings": {
       "$ref": "#/$defs/CommandsSettingsPatch",
@@ -93,28 +169,63 @@ export const GeneratorSettingsPatch: JSONObject = {
       "type": "string"
     },
     "default_chat_text": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "default_chat_text_embed": {
       "type": "boolean"
     },
     "default_hidden_name": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "default_locked_name": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "default_name": {
       "type": "string"
     },
     "default_status": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "default_waiting_name": {
       "type": "string"
     },
     "fallback_id": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "id": {
       "type": "string"
@@ -143,13 +254,34 @@ export const GeneratorSettingsPatch: JSONObject = {
       "type": "array"
     },
     "owner_permissions": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "owner_role": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "permissions_immune_role": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "permissions_inherited": {
       "enum": [
@@ -160,7 +292,14 @@ export const GeneratorSettingsPatch: JSONObject = {
       "type": "string"
     },
     "permissions_target_role": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "queue_mode": {
       "type": "boolean"
@@ -170,13 +309,34 @@ export const GeneratorSettingsPatch: JSONObject = {
       "description": "Any subset of the fields of `RenameConditions`. Fields that are left out are not changed, null resets a field to its default."
     },
     "user_limit": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "waiting_bitrate": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "waiting_category": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "waiting_permissions_inherited": {
       "enum": [
@@ -195,7 +355,14 @@ export const GeneratorSettingsPatch: JSONObject = {
       "type": "string"
     },
     "waiting_user_limit": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "type": "object"

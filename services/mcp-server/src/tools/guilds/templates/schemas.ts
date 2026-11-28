@@ -10,10 +10,17 @@ export const TemplateDataPatch: JSONObject = {
   "description": "Any subset of the fields of `TemplateData`. Fields that are left out are not changed, null resets a field to its default.",
   "properties": {
     "enabled_generator_ids": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
+      "oneOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "id": {
       "type": "string"
@@ -22,16 +29,45 @@ export const TemplateDataPatch: JSONObject = {
       "type": "string"
     },
     "vc_bitrate": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "vc_limit": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "vc_name": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "vc_region": {
-      "type": "string"
+      "description": "Voice region of the channels, one of: `brazil`, `hongkong`, `india`, `japan`, `milan`, `rotterdam`, `russia`, `singapore`, `southafrica`, `south-korea`, `sydney`, `us-central`, `us-east`, `us-south`, `us-west`. Null or left out for automatic.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "type": "object"

@@ -10,15 +10,18 @@ export const UpdatesChannelUpdateBody: JSONObject = {
   "properties": {
     "channel_id": {
       "description": "Null disables the updates channel. Ignored when createChannel is true",
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "create_channel": {
       "type": "boolean"
     }
   },
-  "required": [
-    "channel_id",
-    "create_channel"
-  ],
   "type": "object"
 };

@@ -4385,6 +4385,71 @@
         }
       }
     },
+    "/v2/auth/grants": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "List connected apps",
+        "description": "Returns the MCP clients the logged in user has authorized and that still have valid tokens. Dashboard session only.",
+        "operationId": "auth.grants.list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/McpGrantResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`UNAUTHENTICATED`), the user has to log in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-forge-skip": true
+      }
+    },
     "/v2/auth/discord": {
       "get": {
         "tags": [
@@ -4621,6 +4686,74 @@
         },
         "x-forge-require-confirmation": "This permanently deletes the uploaded image."
       }
+    },
+    "/v2/auth/grants/{grantId}": {
+      "delete": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Disconnect an app",
+        "description": "Revokes every access and refresh token of the grant. Dashboard session only.",
+        "operationId": "auth.grants.delete",
+        "parameters": [
+          {
+            "name": "grantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Grant revoked."
+          },
+          "404": {
+            "description": "The user has no active grant with this id."
+          },
+          "401": {
+            "description": "No valid session (`UNAUTHENTICATED`), the user has to log in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-forge-skip": true
+      }
     }
   },
   "components": {
@@ -4668,43 +4801,48 @@
       "UpdatesChannelUpdateBody": {
         "properties": {
           "channel_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Null disables the updates channel. Ignored when createChannel is true"
           },
           "create_channel": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "channel_id",
-          "create_channel"
-        ]
+        }
       },
       "CommandsSettings": {
         "properties": {
           "max_user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "min_user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "max_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "min_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           }
-        },
-        "required": [
-          "max_bitrate",
-          "max_user_limit",
-          "min_bitrate",
-          "min_user_limit"
-        ]
+        }
       },
       "ConnectionData": {
         "properties": {
@@ -4727,25 +4865,35 @@
           }
         },
         "required": [
-          "action",
           "id",
-          "permanent",
           "role_id"
         ]
       },
       "EmbedStyle": {
         "properties": {
           "url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "title": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "timestamp": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           },
           "color": {
@@ -4753,40 +4901,50 @@
             "format": "int32"
           },
           "thumbnail": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "image": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "author_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "author_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "author_icon_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "footer": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "footer_icon_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "author_icon_url",
-          "author_name",
-          "author_url",
-          "color",
-          "description",
-          "footer",
-          "footer_icon_url",
-          "image",
-          "thumbnail",
-          "timestamp",
-          "title",
-          "url"
+          "color"
         ]
       },
       "GeneratorSettings": {
@@ -4795,7 +4953,10 @@
             "type": "string"
           },
           "fallback_id": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "queue_mode": {
             "type": "boolean"
@@ -4804,24 +4965,42 @@
             "type": "string"
           },
           "default_locked_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "default_hidden_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "default_status": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "category": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "permissions_inherited": {
             "type": "string",
@@ -4832,17 +5011,29 @@
             ]
           },
           "permissions_target_role": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "permissions_immune_role": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "owner_permissions": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           },
           "owner_role": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "initial_state": {
             "type": "string",
@@ -4874,16 +5065,25 @@
             "type": "boolean"
           },
           "chat_category": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "chat_topic": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "chat_nsfw": {
             "type": "boolean"
           },
           "chat_slowmode": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "chat_permissions_inherited": {
@@ -4898,17 +5098,26 @@
             "type": "string"
           },
           "default_chat_text": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "default_chat_text_embed": {
             "type": "boolean"
           },
           "chat_interface": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "waiting_category": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "waiting_permissions_inherited": {
             "type": "string",
@@ -4922,7 +5131,10 @@
             "type": "string"
           },
           "waiting_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "waiting_position": {
@@ -4934,7 +5146,10 @@
             ]
           },
           "waiting_user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "owner_permission_ids": {
@@ -4945,43 +5160,8 @@
           }
         },
         "required": [
-          "auto_chat",
-          "auto_waiting",
-          "bitrate",
-          "category",
-          "chat_category",
-          "chat_interface",
-          "chat_nsfw",
-          "chat_permissions_inherited",
-          "chat_slowmode",
-          "chat_topic",
-          "commands_settings",
-          "default_chat_name",
-          "default_chat_text",
-          "default_chat_text_embed",
-          "default_hidden_name",
-          "default_locked_name",
           "default_name",
-          "default_status",
-          "default_waiting_name",
-          "fallback_id",
-          "id",
-          "initial_position",
-          "initial_state",
-          "owner_permission_ids",
-          "owner_permissions",
-          "owner_role",
-          "permissions_immune_role",
-          "permissions_inherited",
-          "permissions_target_role",
-          "queue_mode",
-          "rename_conditions",
-          "user_limit",
-          "waiting_bitrate",
-          "waiting_category",
-          "waiting_permissions_inherited",
-          "waiting_position",
-          "waiting_user_limit"
+          "id"
         ]
       },
       "GuildEntitlementData": {
@@ -4993,12 +5173,14 @@
             "type": "string"
           },
           "ends_at": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           }
         },
         "required": [
-          "ends_at",
           "id",
           "sku_id"
         ]
@@ -5012,16 +5194,28 @@
             "type": "string"
           },
           "nickname": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bio": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "avatar_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "banner_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "locale": {
             "type": "string"
@@ -5030,7 +5224,10 @@
             "type": "boolean"
           },
           "upgraded_by_user_id": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "entitlements": {
             "type": "array",
@@ -5070,22 +5267,7 @@
           }
         },
         "required": [
-          "allow_missing_admin_perm",
-          "avatar_url",
-          "banner_url",
-          "bio",
-          "connections",
-          "entitlements",
-          "generators",
-          "guild_id",
-          "id",
-          "interfaces",
-          "java_locale",
-          "locale",
-          "nickname",
-          "templates",
-          "updates_channel_id",
-          "upgraded_by_user_id"
+          "guild_id"
         ]
       },
       "InterfaceButton": {
@@ -5094,10 +5276,16 @@
             "type": "string"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "emoji": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "button_style_key": {
             "type": "integer",
@@ -5116,10 +5304,7 @@
         "required": [
           "button_disabled",
           "button_style_key",
-          "emoji",
-          "field_value",
           "id",
-          "name",
           "position"
         ]
       },
@@ -5142,7 +5327,6 @@
           }
         },
         "required": [
-          "buttons",
           "channel_id",
           "embed_style",
           "message_id"
@@ -5158,11 +5342,7 @@
             "type": "string",
             "format": "date-time"
           }
-        },
-        "required": [
-          "date",
-          "timestamp"
-        ]
+        }
       },
       "PairIntegerInteger": {
         "properties": {
@@ -5174,11 +5354,7 @@
             "type": "integer",
             "format": "int32"
           }
-        },
-        "required": [
-          "first",
-          "second"
-        ]
+        }
       },
       "RenameConditions": {
         "properties": {
@@ -5194,13 +5370,7 @@
           "activity_change": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "activity_change",
-          "owner_change",
-          "renamed",
-          "state_change"
-        ]
+        }
       },
       "TemplateData": {
         "properties": {
@@ -5211,34 +5381,44 @@
             "type": "string"
           },
           "enabled_generator_ids": {
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
               "type": "string"
             }
           },
           "vc_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "vc_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "vc_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "vc_region": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice region of the channels, one of: `brazil`, `hongkong`, `india`, `japan`, `milan`, `rotterdam`, `russia`, `singapore`, `southafrica`, `south-korea`, `sydney`, `us-central`, `us-east`, `us-south`, `us-west`. Null or left out for automatic."
           }
         },
         "required": [
-          "enabled_generator_ids",
-          "id",
-          "name",
-          "vc_bitrate",
-          "vc_limit",
-          "vc_name",
-          "vc_region"
+          "name"
         ]
       },
       "GuildSettingsUpdateBody": {
@@ -5263,24 +5443,30 @@
             "type": "string"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "type": {
             "type": "integer",
             "format": "int32"
           },
           "parent_id": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "parent_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
-          "name",
-          "parent_id",
-          "parent_name",
           "type"
         ]
       },
@@ -5306,32 +5492,37 @@
           "category",
           "generator_channel",
           "guild_settings",
-          "interface_channel",
-          "updates_channel"
+          "interface_channel"
         ]
       },
       "GuildProfileUpdateBody": {
         "properties": {
           "nickname": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A null field resets it to the Astro default"
           },
           "bio": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "avatar_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "banner_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
-        },
-        "required": [
-          "avatar_url",
-          "banner_url",
-          "bio",
-          "nickname"
-        ]
+        }
       },
       "InterfaceCreateBody": {
         "properties": {
@@ -5359,11 +5550,13 @@
             "type": "string"
           },
           "category_id": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "category_id",
           "name"
         ]
       },
@@ -5440,8 +5633,7 @@
           }
         },
         "required": [
-          "id",
-          "subscription_items"
+          "id"
         ]
       },
       "SubscriptionItem": {
@@ -5486,6 +5678,18 @@
           "float": {
             "type": "boolean"
           },
+          "floating_point_number": {
+            "type": "boolean"
+          },
+          "value_node": {
+            "type": "boolean"
+          },
+          "container": {
+            "type": "boolean"
+          },
+          "missing_node": {
+            "type": "boolean"
+          },
           "node_type": {
             "type": "string",
             "enum": [
@@ -5504,15 +5708,6 @@
             "type": "boolean"
           },
           "integral_number": {
-            "type": "boolean"
-          },
-          "missing_node": {
-            "type": "boolean"
-          },
-          "value_node": {
-            "type": "boolean"
-          },
-          "container": {
             "type": "boolean"
           },
           "pojo": {
@@ -5549,39 +5744,10 @@
           "number": {
             "type": "boolean"
           },
-          "floating_point_number": {
-            "type": "boolean"
-          },
           "embedded_value": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "array",
-          "big_decimal",
-          "big_integer",
-          "binary",
-          "boolean",
-          "container",
-          "double",
-          "embedded_value",
-          "empty",
-          "float",
-          "floating_point_number",
-          "int",
-          "integral_number",
-          "long",
-          "missing_node",
-          "node_type",
-          "null",
-          "number",
-          "object",
-          "pojo",
-          "short",
-          "string",
-          "textual",
-          "value_node"
-        ]
+        }
       },
       "MediaResponse": {
         "properties": {
@@ -5651,7 +5817,10 @@
             "description": "What went wrong, in the language of the guild"
           },
           "guide": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "BASIC",
               "GENERATOR",
@@ -5672,7 +5841,6 @@
         "required": [
           "code",
           "description",
-          "guide",
           "guild_id",
           "id",
           "premium_required",
@@ -5691,14 +5859,16 @@
             "type": "string"
           },
           "avatar": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "email": {
             "type": "string"
           }
         },
         "required": [
-          "avatar",
           "discriminator",
           "email",
           "id",
@@ -5714,7 +5884,10 @@
             "type": "string"
           },
           "icon": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "permissions": {
             "type": "integer",
@@ -5728,7 +5901,6 @@
         },
         "required": [
           "can_manage",
-          "icon",
           "id",
           "name",
           "permissions"
@@ -5871,14 +6043,55 @@
             "type": "string"
           },
           "avatar": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Discord avatar hash, the image is at https://cdn.discordapp.com/avatars/{id}/{avatar}.png"
           }
         },
         "required": [
-          "avatar",
           "id",
           "username"
+        ]
+      },
+      "McpGrantResponse": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string",
+            "description": "URL of the client metadata document"
+          },
+          "client_name": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Last request made with a token of the grant, null if never used"
+          }
+        },
+        "required": [
+          "client_id",
+          "client_name",
+          "created_at",
+          "id",
+          "scopes"
         ]
       },
       "GuildSettingsUpdateBodyPatch": {
@@ -5904,24 +6117,40 @@
             "type": "string"
           },
           "enabled_generator_ids": {
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
               "type": "string"
             }
           },
           "vc_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "vc_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "vc_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "vc_region": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Voice region of the channels, one of: `brazil`, `hongkong`, `india`, `japan`, `milan`, `rotterdam`, `russia`, `singapore`, `southafrica`, `south-korea`, `sydney`, `us-central`, `us-east`, `us-south`, `us-west`. Null or left out for automatic."
           }
         }
       },
@@ -5929,17 +6158,29 @@
         "description": "Any subset of the fields of `GuildProfileUpdateBody`. Fields that are left out are not changed, null resets a field to its default.",
         "properties": {
           "nickname": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A null field resets it to the Astro default"
           },
           "bio": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "avatar_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "banner_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -5967,16 +6208,28 @@
         "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default.",
         "properties": {
           "url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "title": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "timestamp": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           },
           "color": {
@@ -5984,25 +6237,46 @@
             "format": "int32"
           },
           "thumbnail": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "image": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "author_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "author_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "author_icon_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "footer": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "footer_icon_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -6013,7 +6287,10 @@
             "type": "string"
           },
           "fallback_id": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "queue_mode": {
             "type": "boolean"
@@ -6022,24 +6299,42 @@
             "type": "string"
           },
           "default_locked_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "default_hidden_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "default_status": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "category": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "permissions_inherited": {
             "type": "string",
@@ -6050,17 +6345,29 @@
             ]
           },
           "permissions_target_role": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "permissions_immune_role": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "owner_permissions": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           },
           "owner_role": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "initial_state": {
             "type": "string",
@@ -6092,16 +6399,25 @@
             "type": "boolean"
           },
           "chat_category": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "chat_topic": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "chat_nsfw": {
             "type": "boolean"
           },
           "chat_slowmode": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "chat_permissions_inherited": {
@@ -6116,17 +6432,26 @@
             "type": "string"
           },
           "default_chat_text": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "default_chat_text_embed": {
             "type": "boolean"
           },
           "chat_interface": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "waiting_category": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "waiting_permissions_inherited": {
             "type": "string",
@@ -6140,7 +6465,10 @@
             "type": "string"
           },
           "waiting_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "waiting_position": {
@@ -6152,7 +6480,10 @@
             ]
           },
           "waiting_user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "owner_permission_ids": {
@@ -6184,19 +6515,31 @@
         "description": "Any subset of the fields of `CommandsSettings`. Fields that are left out are not changed, null resets a field to its default.",
         "properties": {
           "max_user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "min_user_limit": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "max_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "min_bitrate": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           }
         }

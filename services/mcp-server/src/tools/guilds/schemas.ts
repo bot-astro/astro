@@ -28,9 +28,7 @@ export const ConnectionData: JSONObject = {
   },
   "required": [
     "id",
-    "role_id",
-    "action",
-    "permanent"
+    "role_id"
   ],
   "type": "object"
 };
@@ -47,7 +45,14 @@ export const InterfaceButton: JSONObject = {
       "type": "integer"
     },
     "emoji": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "field_value": {
       "type": "string"
@@ -56,7 +61,14 @@ export const InterfaceButton: JSONObject = {
       "type": "string"
     },
     "name": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "position": {
       "$ref": "#/$defs/PairIntegerInteger"
@@ -64,12 +76,9 @@ export const InterfaceButton: JSONObject = {
   },
   "required": [
     "id",
-    "name",
-    "emoji",
     "button_style_key",
     "button_disabled",
-    "position",
-    "field_value"
+    "position"
   ],
   "type": "object"
 };
@@ -86,10 +95,6 @@ export const PairIntegerInteger: JSONObject = {
       "type": "integer"
     }
   },
-  "required": [
-    "first",
-    "second"
-  ],
   "type": "object"
 };
 
@@ -99,10 +104,17 @@ export const PairIntegerInteger: JSONObject = {
 export const TemplateData: JSONObject = {
   "properties": {
     "enabled_generator_ids": {
-      "items": {
-        "type": "string"
-      },
-      "type": "array"
+      "oneOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "id": {
       "type": "string"
@@ -111,26 +123,49 @@ export const TemplateData: JSONObject = {
       "type": "string"
     },
     "vc_bitrate": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "vc_limit": {
-      "type": "integer"
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "vc_name": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "vc_region": {
-      "type": "string"
+      "description": "Voice region of the channels, one of: `brazil`, `hongkong`, `india`, `japan`, `milan`, `rotterdam`, `russia`, `singapore`, `southafrica`, `south-korea`, `sydney`, `us-central`, `us-east`, `us-south`, `us-west`. Null or left out for automatic.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
-    "id",
-    "name",
-    "enabled_generator_ids",
-    "vc_name",
-    "vc_limit",
-    "vc_bitrate",
-    "vc_region"
+    "name"
   ],
   "type": "object"
 };

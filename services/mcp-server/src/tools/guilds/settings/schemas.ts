@@ -10,17 +10,45 @@ export const GuildProfileUpdateBodyPatch: JSONObject = {
   "description": "Any subset of the fields of `GuildProfileUpdateBody`. Fields that are left out are not changed, null resets a field to its default.",
   "properties": {
     "avatar_url": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "banner_url": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "bio": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "nickname": {
       "description": "A null field resets it to the Astro default",
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "type": "object"

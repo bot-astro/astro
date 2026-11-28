@@ -1,6 +1,9 @@
 package space.astro.api.central.components
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies
+import io.swagger.v3.core.converter.AnnotatedType
+import io.swagger.v3.core.converter.ModelConverter
+import io.swagger.v3.core.converter.ModelConverterContext
 import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.core.util.Json31
 import io.swagger.v3.oas.annotations.security.SecurityRequirements
@@ -21,6 +24,7 @@ import io.swagger.v3.oas.models.security.SecurityRequirement
 import io.swagger.v3.oas.models.security.SecurityScheme
 import io.swagger.v3.oas.models.servers.Server
 import io.swagger.v3.oas.models.tags.Tag
+import net.dv8tion.jda.api.Region
 import org.springdoc.core.customizers.OpenApiCustomizer
 import org.springdoc.core.customizers.OperationCustomizer
 import org.springdoc.core.providers.ObjectMapperProvider
@@ -28,6 +32,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import space.astro.shared.core.exceptions.AErrorCode
 import space.astro.shared.core.properties.api_central.CentralApiProperties
+import kotlin.reflect.full.primaryConstructor
 
 @Configuration
 class OpenApiConfiguration(
@@ -62,11 +67,43 @@ class OpenApiConfiguration(
 
     /**
      * The API (de)serializes JSON with snake_case names, springdoc would document them in camelCase
-     * and the generated tools would send fields the API does not know
+     * and the generated tools would send fields the API does not know.
+     *
+     * Springdoc also loses the Kotlin nullability: the required properties and the nullable ones come from the
+     * primary constructor of our classes. A property with a default value is not required, so a tool doesn't have
+     * to send fields the API fills or ignores (like the id of a new template).
      */
     @Bean
     fun snakeCaseModelResolver(objectMapperProvider: ObjectMapperProvider): ModelResolver =
-        ModelResolver(objectMapperProvider.jsonMapper().copy().setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE))
+        object : ModelResolver(objectMapperProvider.jsonMapper().copy().setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)) {
+            override fun resolve(
+                annotatedType: AnnotatedType,
+                context: ModelConverterContext,
+                next: MutableIterator<ModelConverter>,
+            ): Schema<*>? {
+                val schema = super.resolve(annotatedType, context, next) ?: return null
+                val rawClass = _mapper.constructType(annotatedType.type).rawClass
+                if (!rawClass.name.startsWith("space.astro.")) return schema
+
+                val parameters = runCatching { rawClass.kotlin.primaryConstructor?.parameters }.getOrNull() ?: return schema
+                val model = schema.`$ref`?.let { context.definedModels[it.substringAfterLast('/')] } ?: schema
+                val properties = model.properties ?: return schema
+                val snakeCase = PropertyNamingStrategies.SnakeCaseStrategy()
+
+                model.required =
+                    parameters
+                        .filter { !it.type.isMarkedNullable && !it.isOptional }
+                        .mapNotNull { parameter -> snakeCase.translate(parameter.name).takeIf { it in properties } }
+                        .ifEmpty { null }
+                parameters
+                    .filter { it.type.isMarkedNullable }
+                    .mapNotNull { properties[snakeCase.translate(it.name)] }
+                    .filter { it.`$ref` == null && !it.types.isNullOrEmpty() }
+                    .forEach { it.types = it.types + "null" }
+
+                return schema
+            }
+        }
 
     @Bean
     fun openAPI(): OpenAPI =
@@ -221,24 +258,17 @@ class OpenApiConfiguration(
             ).addSecurityItem(SecurityRequirement().addList(SESSION_SECURITY_NAME))
 
     /**
-     * Springdoc does not mark the non-null Kotlin properties as required,
-     * generated clients and tools would treat every field of the responses as optional.
-     *
-     * Then it gives the PATCH operations (marked with `x-merge-patch-of`) a body schema where nothing is required.
+     * Gives the PATCH operations (marked with `x-merge-patch-of`) a body schema where nothing is required.
      */
     @Bean
     fun schemasCustomizer(): OpenApiCustomizer =
         OpenApiCustomizer { openApi ->
             val schemas = openApi.components?.schemas ?: return@OpenApiCustomizer
-            schemas.values.forEach { schema ->
-                if (schema.required.isNullOrEmpty() && !schema.properties.isNullOrEmpty()) {
-                    schema.required =
-                        schema.properties
-                            .filter { (_, property) -> property.types?.contains("null") != true }
-                            .keys
-                            .toList()
-                }
-            }
+
+            schemas["TemplateData"]?.properties?.get("vc_region")?.description =
+                "Voice region of the channels, one of: " +
+                Region.entries.filter { !it.isVip && it != Region.UNKNOWN && it != Region.AUTOMATIC }.joinToString { "`${it.key}`" } +
+                ". Null or left out for automatic."
 
             openApi.paths?.values?.flatMap { it.readOperations() }?.forEach { operation ->
                 val patchedSchema = operation.extensions?.remove(MERGE_PATCH_EXTENSION) as? String ?: return@forEach
