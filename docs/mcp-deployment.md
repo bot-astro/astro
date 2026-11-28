@@ -14,7 +14,7 @@ Everything that can be done in code is in three PRs, nothing is deployed or publ
 
 The public repo `bot-astro/astro-mcp` exists and is empty, the "Publish MCP" promotion fills it.
 
-Tested end to end on a local stack (api-central, MCP server, bot, website) against the Astro Dev server, with the Claude Code client id: Discord login, consent with write and read only, every tool family (reads, generators with dry run and real writes, templates, voice role connections, `PREMIUM_REQUIRED` on interfaces, 403 on a guild not managed), refresh rotation, refresh token reuse revoking the grant, `/oauth/revoke`, disconnecting from Connected apps, dashboard logout keeping the MCP connection.
+Tested end to end (again after the refactors) on a local stack (api-central, MCP server, bot, website) against the Astro Dev server, with the Claude Code client id: Discord login, consent with write and read only, every tool family (reads, generators with dry run and real writes, templates, voice role connections, `PREMIUM_REQUIRED` on interfaces, 403 on a guild not managed), refresh rotation, refresh token reuse revoking the grant, `/oauth/revoke`, disconnecting from Connected apps, dashboard logout keeping the MCP connection.
 
 Bugs found by that test and fixed in #68:
 
@@ -22,8 +22,9 @@ Bugs found by that test and fixed in #68:
 - The consent form failed with "Invalid CORS request": `Referrer-Policy: no-referrer` makes the browser send `Origin: null`, and behind the proxy the scheme Spring sees differs from the page's.
 - Every property of every tool schema was required (springdoc loses Kotlin nullability), templates could not be created by an agent. Required and nullable now come from the Kotlin classes, template regions are documented.
 - After a disconnect the MCP server kept a token cached for up to 30 s and returned the 401 inside the tool result, the client did not sign in again.
-- The anonymous IP rate limit used Traefik's address, so all anonymous users shared one bucket. Requests go through Cloudflare (DNS records are `proxied`), the Hetzner load balancer (proxy protocol) and Traefik: the client is the last `X-Forwarded-For` entry, or `CF-Connecting-IP` when that entry is a Cloudflare edge.
+- The anonymous IP rate limit used Traefik's address, so all anonymous users shared one bucket. Requests go through Cloudflare (DNS records are `proxied`), the Hetzner load balancer (proxy protocol) and Traefik: api-central now uses Spring Boot's standard forwarded-header support with `CF-Connecting-IP`, and the ingress accepts only Cloudflare (infra#25).
 - Settings responses exposed the Mongo `id` and `java_locale`.
+- Standardized: the MCP server is served with Hono (CORS and request id middleware), logs with pino and caches introspections with lru-cache, instead of hand-rolled HTTP, logging and cache code.
 - From a code review: any `dryRun` value other than `false` is refused on endpoints without dry run (`dryRun=1` ran the real change), more non-public ranges blocked in the CIMD fetch, idempotency lock 10 minutes.
 
 Open:
