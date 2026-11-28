@@ -161,6 +161,10 @@ const handler = createMcpHandler(
           const start = performance.now();
           try {
             const response = await fetch(request);
+            if (response.status === 401 && token) {
+              // the grant was revoked, so the next MCP request gets a 401 and the client signs in again
+              introspectionCache.delete(createHash('sha256').update(token).digest('hex'));
+            }
             const status = response.ok ? 'ok' : `${Math.floor(response.status / 100)}xx`;
             const errorCode = response.ok
               ? undefined
