@@ -331,7 +331,8 @@ class OAuthServerController(
             .status(HttpStatus.FOUND)
             .location(uri)
             .cacheControl(CacheControl.noStore())
-            .header("Referrer-Policy", "no-referrer")
+            // with no-referrer the browser sends "Origin: null" on the consent form post
+            .header("Referrer-Policy", "same-origin")
             .build()
     }
 
@@ -363,7 +364,8 @@ class OAuthServerController(
             .status(status)
             .contentType(MediaType.TEXT_HTML)
             .cacheControl(CacheControl.noStore())
-            .header("Referrer-Policy", "no-referrer")
+            // with no-referrer the browser sends "Origin: null" on the consent form post
+            .header("Referrer-Policy", "same-origin")
             .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
             .body(
                 """

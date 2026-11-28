@@ -151,6 +151,20 @@ class OAuthServerFlowTest {
     }
 
     @Test
+    fun `consent is rejected from another origin`() {
+        val consent =
+            mockMvc
+                .perform(
+                    post("/oauth/consent")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .header(HttpHeaders.ORIGIN, "https://evil.example")
+                        .param("request_id", "any")
+                        .param("decision", "approve"),
+                ).andReturn()
+        assertEquals(403, consent.response.status)
+    }
+
+    @Test
     fun `consent can reduce the scopes and can be denied`() {
         val (code, _) = authorize("guilds:write", grantedScope = "guilds:read")
         val tokens = exchangeCode(code)
@@ -311,6 +325,9 @@ class OAuthServerFlowTest {
                 .perform(
                     post("/oauth/consent")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        // behind the proxy the browser's origin is the public URL, not the host and scheme the app sees
+                        .header(HttpHeaders.ORIGIN, "http://localhost")
+                        .with { it.apply { serverName = "api-central.astro.svc" } }
                         .param("request_id", requestId!!)
                         .param("decision", decision)
                         .param("scope", grantedScope),

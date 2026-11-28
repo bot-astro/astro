@@ -169,8 +169,17 @@ class SecurityConfig(
                 allowCredentials = false
             }
 
+        // the consent form posts to its own origin, which behind the proxy doesn't match the scheme Spring sees
+        val consentConfig =
+            CorsConfiguration().apply {
+                allowedOrigins = listOf(centralApiProperties.publicUrl.trimEnd('/'))
+                allowedMethods = listOf("POST")
+                allowCredentials = true
+            }
+
         return UrlBasedCorsConfigurationSource().apply {
             registerCorsConfiguration(CentralApiEndpoint.OAUTH_SERVER_METADATA, publicOAuthConfig)
+            registerCorsConfiguration(CentralApiEndpoint.OAUTH_CONSENT, consentConfig)
             registerCorsConfiguration(CentralApiEndpoint.OAUTH_TOKEN, publicOAuthConfig)
             registerCorsConfiguration(CentralApiEndpoint.OAUTH_REVOKE, publicOAuthConfig)
             registerCorsConfiguration("/**", config)
