@@ -13,6 +13,7 @@ import org.mockito.ArgumentMatchers.eq
 import org.mockito.BDDMockito.given
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.HttpHeaders
@@ -38,6 +39,10 @@ import space.astro.shared.core.models.discord.DiscordUserDto
 import space.astro.shared.core.properties.DiscordOAuthProperties
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.security.MessageDigest
 import java.util.*
 import java.util.concurrent.atomic.AtomicLong
@@ -50,7 +55,7 @@ private const val CODE_VERIFIER = "verifier-verifier-verifier-verifier-verifier-
  * OAuth flow of the MCP clients, from the authorization request to the grant management, against real Mongo and Redis.
  * Discord and the fetch of the client metadata document are mocked.
  */
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
@@ -71,6 +76,11 @@ class OAuthServerFlowTest {
 
     @Autowired
     private lateinit var mockMvc: MockMvc
+
+    @LocalServerPort
+    private var port: Int = 0
+
+    private val http = HttpClient.newHttpClient()
 
     @Autowired
     private lateinit var jsonMapper: JsonMapper
@@ -151,26 +161,33 @@ class OAuthServerFlowTest {
     }
 
     @Test
-    fun `anonymous requests are limited by the client IP behind Cloudflare`() {
-        fun remaining(
-            forwardedFor: String,
-            cloudflareIp: String,
-        ) = mockMvc
-            .perform(
-                get("/.well-known/oauth-authorization-server")
-                    .header("X-Forwarded-For", forwardedFor)
-                    .header("CF-Connecting-IP", cloudflareIp),
-            ).andReturn()
-            .response
-            .getHeader("X-Rate-Limit-Remaining")!!
-            .toLong()
+    fun `behind the proxy the client IP and the scheme come from the forwarded headers`() {
+        fun send(vararg headers: String) =
+            http.send(
+                HttpRequest
+                    .newBuilder(URI("http://127.0.0.1:$port/oauth/consent"))
+                    .headers(*headers)
+                    .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+                    .POST(HttpRequest.BodyPublishers.ofString("request_id=unknown&decision=approve"))
+                    .build(),
+                HttpResponse.BodyHandlers.discarding(),
+            )
 
-        val viaCloudflare = "203.0.113.7, 173.245.48.10"
-        val first = remaining(viaCloudflare, "203.0.113.7")
-        assertEquals(first - 1, remaining(viaCloudflare, "203.0.113.7"))
-        assertEquals(first, remaining("203.0.113.8, 173.245.48.10", "203.0.113.8"))
-        // a request that skipped Cloudflare can't pick the bucket with a forged header
-        assertEquals(first, remaining("198.51.100.1", "203.0.113.7"))
+        fun remaining(response: HttpResponse<*>) =
+            response
+                .headers()
+                .firstValue("X-Rate-Limit-Remaining")
+                .get()
+                .toLong()
+
+        val first = remaining(send("CF-Connecting-IP", "203.0.113.7"))
+        assertEquals(first - 1, remaining(send("CF-Connecting-IP", "203.0.113.7")))
+        assertEquals(first, remaining(send("CF-Connecting-IP", "203.0.113.8")))
+
+        // the consent form of the public https origin is not a cross origin request, another origin is
+        val proxied = arrayOf("X-Forwarded-Proto", "https", "X-Forwarded-Host", "api.example", HttpHeaders.ORIGIN)
+        assertEquals(400, send(*proxied, "https://api.example").statusCode())
+        assertEquals(403, send(*proxied, "https://evil.example").statusCode())
     }
 
     @Test
@@ -348,9 +365,7 @@ class OAuthServerFlowTest {
                 .perform(
                     post("/oauth/consent")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                        // behind the proxy the browser's origin is the public URL, not the host and scheme the app sees
                         .header(HttpHeaders.ORIGIN, "http://localhost")
-                        .with { it.apply { serverName = "api-central.astro.svc" } }
                         .param("request_id", requestId!!)
                         .param("decision", decision)
                         .param("scope", grantedScope),

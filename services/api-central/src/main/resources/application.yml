@@ -12,6 +12,12 @@ logging:
 
 server:
   port: ${CA__PORT}
+  # behind Cloudflare and Traefik: Tomcat takes the client IP and the scheme from the proxy headers when the request
+  # comes from an internal proxy (the default private ranges), the ingress only accepts Cloudflare
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      remote-ip-header: CF-Connecting-IP
 
 
 management:
