@@ -1,23 +1,30 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
 import { readFileSync } from 'node:fs';
 import { metrics } from '@opentelemetry/api';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { MeterProvider, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import * as Sentry from '@sentry/node';
+import { tryGetContext } from 'hono/context-storage';
+import type { RequestIdVariables } from 'hono/request-id';
+import { pino } from 'pino';
 
 export const version = (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
 
-export const requestContext = new AsyncLocalStorage<{ requestId: string }>();
+export const currentRequestId = () => tryGetContext<{ Variables: RequestIdVariables }>()?.var.requestId;
 
-export function log(level: 'info' | 'warn' | 'error', message: string, fields: Record<string, unknown> = {}): void {
-  const requestId = requestContext.getStore()?.requestId;
-  const line = { time: new Date().toISOString(), level, message, ...(requestId && { requestId }), ...fields };
-  process.stdout.write(`${JSON.stringify(line)}\n`);
-}
+export const logger = pino({
+  base: undefined,
+  messageKey: 'message',
+  timestamp: pino.stdTimeFunctions.isoTime,
+  formatters: { level: (label) => ({ level: label }) },
+  mixin: () => {
+    const requestId = currentRequestId();
+    return requestId ? { requestId } : {};
+  },
+});
 
 export function reportError(error: unknown): void {
-  log('error', error instanceof Error ? error.message : String(error), { stack: error instanceof Error ? error.stack : undefined });
+  logger.error({ stack: error instanceof Error ? error.stack : undefined }, error instanceof Error ? error.message : String(error));
   Sentry.captureException(error);
 }
 

@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { toNodeHandler } from '@modelcontextprotocol/node';
+import { serve } from '@hono/node-server';
 import {
   createMcpHandler,
   getOAuthProtectedResourceMetadataUrl,
@@ -11,10 +10,15 @@ import {
   oauthMetadataResponse,
   requireBearerAuth,
 } from '@modelcontextprotocol/server';
+import { Hono } from 'hono';
+import { contextStorage } from 'hono/context-storage';
+import { cors } from 'hono/cors';
+import { requestId, type RequestIdVariables } from 'hono/request-id';
+import { LRUCache } from 'lru-cache';
 import { registerTools, tools } from './tools/index.js';
 import { exposedTools } from './exposed-tools.js';
 import { instructions, registerSkills } from './skills.js';
-import { flushTelemetry, introspectionFailures, log, reportError, requestContext, toolCalls, toolDuration, version } from './observability.js';
+import { currentRequestId, flushTelemetry, introspectionFailures, logger, reportError, toolCalls, toolDuration, version } from './observability.js';
 
 const port = Number(process.env.MCP_PORT ?? 9002);
 const managementPort = Number(process.env.MCP_MANAGEMENT_PORT ?? 9102);
@@ -37,11 +41,11 @@ async function loadMetadata(): Promise<void> {
         throw new Error(`HTTP ${response.status}`);
       }
       metadataOptions = { ...metadataBase, oauthMetadata: (await response.json()) as OAuthMetadata };
-      log('info', 'Authorization server metadata loaded', { issuer: issuer.origin });
+      logger.info({ issuer: issuer.origin }, 'Authorization server metadata loaded');
       return;
     } catch (error) {
       const delay = Math.min(1000 * 2 ** (attempt - 1), 30_000);
-      log('warn', 'Loading the authorization server metadata failed, retrying', { attempt, delayMs: delay, error: String(error) });
+      logger.warn({ attempt, delayMs: delay, error: String(error) }, 'Loading the authorization server metadata failed, retrying');
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
@@ -67,41 +71,36 @@ interface Introspection {
 
 // every MCP request is checked, a short cache halves the calls to api-central; a revoked token works at most this long
 const introspectionTtlMs = 30_000;
-const introspectionCacheSize = 10_000;
-const introspectionCache = new Map<string, { info: Introspection; until: number }>();
+const introspectionCache = new LRUCache<string, Introspection>({ max: 10_000, ttl: introspectionTtlMs });
 
 async function introspect(token: string): Promise<Introspection> {
   const key = createHash('sha256').update(token).digest('hex');
   const cached = introspectionCache.get(key);
-  if (cached && cached.until > Date.now()) {
-    return cached.info;
+  if (cached) {
+    return cached;
   }
-  introspectionCache.delete(key);
   let response: Response;
   try {
     response = await fetch(`${apiUrl}/oauth/introspect`, {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-request-id': requestContext.getStore()?.requestId ?? randomUUID() },
+      headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-request-id': currentRequestId() ?? randomUUID() },
       body: new URLSearchParams({ token }),
     });
   } catch (error) {
     introspectionFailures.add(1, { reason: 'unreachable' });
-    log('error', 'Token introspection failed', { error: String(error) });
+    logger.error({ error: String(error) }, 'Token introspection failed');
     return { active: false };
   }
   if (!response.ok) {
     introspectionFailures.add(1, { reason: `http_${response.status}` });
-    log('error', 'Token introspection failed', { status: response.status });
+    logger.error({ status: response.status }, 'Token introspection failed');
     return { active: false };
   }
   const info = (await response.json()) as Introspection;
-  if (info.active) {
-    if (introspectionCache.size >= introspectionCacheSize) {
-      // a Map iterates in insertion order, so this drops the oldest entry
-      introspectionCache.delete(introspectionCache.keys().next().value!);
-    }
-    const expiresAt = info.exp ? info.exp * 1000 : Infinity;
-    introspectionCache.set(key, { info, until: Math.min(Date.now() + introspectionTtlMs, expiresAt) });
+  const ttl = Math.min(introspectionTtlMs, info.exp ? info.exp * 1000 - Date.now() : Infinity);
+  // a ttl of 0 would mean no expiry in lru-cache
+  if (info.active && ttl > 0) {
+    introspectionCache.set(key, info, { ttl });
   }
   return info;
 }
@@ -132,12 +131,13 @@ const gate = requireBearerAuth({
 });
 
 // browser based clients call the MCP endpoint and its metadata from any origin, the token is in a header and not a cookie
-const corsHeaders = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
-  'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id, last-event-id, x-request-id',
-  'access-control-expose-headers': 'www-authenticate, mcp-session-id, x-request-id',
-};
+const corsPolicy = cors({
+  origin: '*',
+  allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['authorization', 'content-type', 'mcp-protocol-version', 'mcp-session-id', 'last-event-id', 'x-request-id'],
+  exposeHeaders: ['www-authenticate', 'mcp-session-id', 'x-request-id'],
+  maxAge: 600,
+});
 
 const handler = createMcpHandler(
   (ctx) => {
@@ -154,7 +154,7 @@ const handler = createMcpHandler(
         fetch: async (input, init) => {
           const request = new Request(input, init);
           request.headers.set('authorization', `Bearer ${token}`);
-          request.headers.set('x-request-id', requestContext.getStore()?.requestId ?? randomUUID());
+          request.headers.set('x-request-id', currentRequestId() ?? randomUUID());
           if (request.method === 'POST' || request.method === 'PATCH') {
             request.headers.set('idempotency-key', randomUUID());
           }
@@ -170,7 +170,7 @@ const handler = createMcpHandler(
               ? undefined
               : ((await response.clone().json().catch(() => undefined)) as { code?: string } | undefined)?.code;
             toolCalls.add(1, { tool: tool.name, status, ...(errorCode && { error_code: errorCode }) });
-            log(response.ok ? 'info' : 'warn', 'Tool call', { tool: tool.name, status: response.status, ...(errorCode && { errorCode }) });
+            logger[response.ok ? 'info' : 'warn']({ tool: tool.name, status: response.status, ...(errorCode && { errorCode }) }, 'Tool call');
             return response;
           } catch (error) {
             toolCalls.add(1, { tool: tool.name, status: 'error' });
@@ -187,62 +187,49 @@ const handler = createMcpHandler(
   { onerror: reportError },
 );
 
-const handleNode = toNodeHandler(handler, { onerror: reportError });
-
-const http = createServer((req: IncomingMessage, res: ServerResponse) => {
-  const header = req.headers['x-request-id'];
-  // a client chosen id ends up in logs, so only a sane one is kept
-  const requestId = typeof header === 'string' && /^[\w.:-]{1,128}$/.test(header) ? header : randomUUID();
-  res.setHeader('x-request-id', requestId);
-  requestContext.run({ requestId }, () => handle(req, res).catch((error) => {
-    reportError(error);
-    if (!res.headersSent) {
-      res.writeHead(500).end();
-    }
-  }));
-});
-
-async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const url = new URL(req.url ?? '/', resource);
-  const request = new Request(url, { method: req.method, headers: req.headers as Record<string, string> });
-  const send = async (response: Response) => {
-    res.writeHead(response.status, { ...Object.fromEntries(response.headers), ...corsHeaders });
-    res.end(Buffer.from(await response.arrayBuffer()));
-  };
-  if (req.method === 'OPTIONS') {
-    return send(new Response(null, { status: 204, headers: { 'access-control-max-age': '600' } }));
-  }
+const app = new Hono<{ Variables: RequestIdVariables }>();
+app.use(
+  requestId({
+    limitLength: 128,
+    // hono keeps only [\w=-] ids, ingress-nginx and api-central also use . and :, and a client chosen id ends up in logs
+    generator: (c) => {
+      const header = c.req.header('x-request-id');
+      return header && /^[\w.:-]{1,128}$/.test(header) ? header : randomUUID();
+    },
+  }),
+);
+app.use(contextStorage());
+app.use(corsPolicy);
+app.use(async (c, next) => {
   if (!metadataOptions) {
-    return send(new Response('Starting', { status: 503, headers: { 'retry-after': '5' } }));
+    return c.text('Starting', 503, { 'retry-after': '5' });
   }
-  const metadata = oauthMetadataResponse(request, metadataOptions);
-  if (metadata) {
-    return send(metadata);
-  }
-  if (url.pathname !== resourcePath) {
-    return send(new Response('Not found', { status: 404 }));
-  }
-  const auth = await gate(request);
+  return oauthMetadataResponse(c.req.raw, metadataOptions) ?? next();
+});
+app.all(resourcePath, async (c) => {
+  const auth = await gate(c.req.raw);
   if (auth instanceof Response) {
-    return send(auth);
+    return auth;
   }
-  (req as typeof req & { auth?: unknown }).auth = auth;
-  return handleNode(req as never, res as never);
-}
-
-const management = createServer((req, res) => {
-  if (req.url === '/healthz') {
-    res.writeHead(200).end('ok');
-  } else if (req.url === '/readyz') {
-    const ready = metadataOptions !== undefined && !shuttingDown;
-    res.writeHead(ready ? 200 : 503).end(ready ? 'ready' : 'not ready');
-  } else {
-    res.writeHead(404).end();
-  }
+  return handler.fetch(c.req.raw, { authInfo: auth });
+});
+app.notFound((c) => c.text('Not found', 404));
+app.onError((error, c) => {
+  reportError(error);
+  return c.body(null, 500);
 });
 
-http.listen(port, () => log('info', 'Astro MCP server started', { version, resource: resource.href, issuer: issuer.origin, managementPort }));
-management.listen(managementPort);
+const management = new Hono();
+management.get('/healthz', (c) => c.text('ok'));
+management.get('/readyz', (c) => {
+  const ready = metadataOptions !== undefined && !shuttingDown;
+  return c.text(ready ? 'ready' : 'not ready', ready ? 200 : 503);
+});
+
+const http = serve({ fetch: app.fetch, port }, () =>
+  logger.info({ version, resource: resource.href, issuer: issuer.origin, managementPort }, 'Astro MCP server started'),
+);
+const managementServer = serve({ fetch: management.fetch, port: managementPort });
 void loadMetadata();
 
 // k8s sends SIGTERM and kills after 30 s: stop being ready, let in-flight requests finish, then exit before that
@@ -253,18 +240,20 @@ async function shutdown(signal: string) {
     return;
   }
   shuttingDown = true;
-  log('info', 'Shutting down', { signal });
+  logger.info({ signal }, 'Shutting down');
   setTimeout(() => {
-    log('warn', 'In-flight requests did not finish in time, exiting');
+    logger.warn('In-flight requests did not finish in time, exiting');
     process.exit(1);
   }, shutdownTimeoutMs).unref();
   // the pod stays in the Service endpoints for a moment after SIGTERM, keep accepting until the ingress notices
   await new Promise((resolve) => setTimeout(resolve, drainDelayMs));
   await new Promise((resolve) => {
     http.close(resolve);
-    http.closeIdleConnections();
+    if ('closeIdleConnections' in http) {
+      http.closeIdleConnections();
+    }
   });
-  management.close();
+  managementServer.close();
   await flushTelemetry();
   process.exit(0);
 }

@@ -119,6 +119,8 @@ test('a write call forwards the token and an idempotency key', async () => {
   received.length = 0;
   const response = await rpc('tools/call', { name: 'guilds_settings_update', arguments: { path: { guildId: '1' }, body: {} } }, 'good');
   assert.equal(response.status, 200);
+  // the response is a stream, the tool runs before its result is written
+  await response.text();
   const call = received.find((req) => req.method === 'PATCH');
   assert.equal(call?.url, '/v2/guilds/1/settings');
   assert.equal(call?.headers.authorization, 'Bearer good');
@@ -151,11 +153,12 @@ test('caches the introspection of an active token', async () => {
 
 test('forwards the request id to api-central and returns it', async () => {
   received.length = 0;
-  const headers = { 'x-request-id': 'req-123' };
+  const headers = { 'x-request-id': 'req.1:23' };
   const response = await rpc('tools/call', { name: 'guilds_settings_get', arguments: { path: { guildId: '1' } } }, 'requestid', headers);
-  assert.equal(response.headers.get('x-request-id'), 'req-123');
-  assert.equal(received.find((req) => req.url === '/oauth/introspect')?.headers['x-request-id'], 'req-123');
-  assert.equal(received.find((req) => req.url === '/v2/guilds/1/settings')?.headers['x-request-id'], 'req-123');
+  assert.equal(response.headers.get('x-request-id'), 'req.1:23');
+  await response.text();
+  assert.equal(received.find((req) => req.url === '/oauth/introspect')?.headers['x-request-id'], 'req.1:23');
+  assert.equal(received.find((req) => req.url === '/v2/guilds/1/settings')?.headers['x-request-id'], 'req.1:23');
   const generated = await rpc('tools/list', {}, 'good');
   assert.match(generated.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
 });
