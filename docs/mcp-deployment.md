@@ -2,6 +2,38 @@
 
 Plan to deploy the MCP server (`services/mcp-server`, see `mcp-server.md`) and publish it in the official connector directories, the MCP Registry and the website.
 
+## Status (2026-11-28)
+
+Everything that can be done in code is in three PRs, nothing is deployed or published yet.
+
+| PR | Content |
+|---|---|
+| bot-astro/astro#68 | MCP server, api-central OAuth and hardening, generation pipeline, CI/CD (Phases 0, 1, 3) |
+| bot-astro/infra#25 | Workload, ingress `mcp.astro-bot.space`, DNS record, Grafana dashboard (Phase 2, Phase 6 dashboard) |
+| bot-astro/astro-bot.space#53 | Privacy and terms, Connected apps page, AI assistants page (Phase 0 website, Phase 5 website) |
+
+The public repo `bot-astro/astro-mcp` exists and is empty, the "Publish MCP" promotion fills it.
+
+Tested end to end on a local stack (api-central, MCP server, bot, website) against the Astro Dev server, with the Claude Code client id: Discord login, consent with write and read only, every tool family (reads, generators with dry run and real writes, templates, voice role connections, `PREMIUM_REQUIRED` on interfaces, 403 on a guild not managed), refresh rotation, refresh token reuse revoking the grant, `/oauth/revoke`, disconnecting from Connected apps, dashboard logout keeping the MCP connection.
+
+Bugs found by that test and fixed in #68:
+
+- Loopback redirect URIs had to match exactly, Claude Code listens on a random port (RFC 8252 7.3: any port matches now).
+- The consent form failed with "Invalid CORS request": `Referrer-Policy: no-referrer` makes the browser send `Origin: null`, and behind the proxy the scheme Spring sees differs from the page's.
+- Every property of every tool schema was required (springdoc loses Kotlin nullability), templates could not be created by an agent. Required and nullable now come from the Kotlin classes, template regions are documented.
+- After a disconnect the MCP server kept a token cached for up to 30 s and returned the 401 inside the tool result, the client did not sign in again.
+- The anonymous IP rate limit used Traefik's address, so all anonymous users shared one bucket. Requests go through Cloudflare (DNS records are `proxied`), the Hetzner load balancer (proxy protocol) and Traefik: the client is the last `X-Forwarded-For` entry, or `CF-Connecting-IP` when that entry is a Cloudflare edge.
+- Settings responses exposed the Mongo `id` and `java_locale`.
+- From a code review: any `dryRun` value other than `false` is refused on endpoints without dry run (`dryRun=1` ran the real change), more non-public ranges blocked in the CIMD fetch, idempotency lock 10 minutes.
+
+Open:
+
+- License of `bot-astro/astro-mcp` (MIT in `plugin/LICENSE`, the main repo is AGPL-3.0).
+- Manual setup: Infisical prod `CA__PUBLIC_URL` and `CA__MCP_RESOURCE_URL` for api-central, `SENTRY_DSN` at `/mcp-server` (optional), Sentry project, Semaphore secrets `mcp-registry` and `astro-mcp-deploy-key`, GHCR pull access, `terraform apply` for the DNS record.
+- Order: merge #68, deploy api-central, push the first mcp-server image, merge infra#25, then Phase 4 in production with the real clients (Claude, ChatGPT, Cursor, VS Code).
+- Website translations of the new keys after the wording is confirmed, merge #53 only once `mcp.astro-bot.space` is live.
+- Phase 5 (registry key and TXT record, directory submissions, directory links on the AI assistants page) and Phase 6 alerts.
+
 ## Decisions
 
 | | Decision |
@@ -66,8 +98,8 @@ MCP server:
 
 Website (`astro-bot.space` repo):
 
-- [ ] Privacy policy and terms sections about AI clients: what data the connector reads and changes, retention of tokens (1 h access, 30 days refresh), how to disconnect.
-- [ ] "Connected apps" page in the dashboard on top of the grant endpoints.
+- [x] Privacy policy and terms sections about AI clients: what data the connector reads and changes, retention of tokens (1 h access, 30 days refresh), how to disconnect.
+- [x] "Connected apps" page in the dashboard on top of the grant endpoints.
 
 ## Phase 1: generation pipeline
 
@@ -78,14 +110,14 @@ Website (`astro-bot.space` repo):
 
 ## Phase 2: infrastructure (`infra` repo)
 
-- [ ] `mcp-server` Deployment in `astro`: 2 replicas, `cpu: 50m`, `memory: 192Mi` request and limit, `NODE_OPTIONS=--max-old-space-size=128`, probes on the management port, `topologySpreadConstraints` across the two cpx52 nodes. The cluster has the room (about 8 GiB of free memory requests per worker), check the real memory after launch.
-- [ ] Service, Ingress at `mcp.<domain>` with cert-manager, no rate limiting at the ingress (api-central does it per user).
-- [ ] Infisical (`prod`), synced by the operator:
-  - mcp-server: `MCP_PORT`, `MCP_PUBLIC_URL=https://mcp.<domain>/mcp`, `API_CENTRAL_URL=http://api-central.astro.svc:<port>`, `API_CENTRAL_PUBLIC_URL`, `SENTRY_DSN`
+- [x] `mcp-server` Deployment in `astro`: 2 replicas, `cpu: 50m`, `memory: 192Mi` request and limit, `NODE_OPTIONS=--max-old-space-size=128`, probes on the management port, `topologySpreadConstraints` across the two cpx52 nodes. The cluster has the room (about 8 GiB of free memory requests per worker), check the real memory after launch.
+- [x] Service, Ingress at `mcp.<domain>` with cert-manager, no rate limiting at the ingress (api-central does it per user).
+- [ ] Infisical (`prod`), synced by the operator (the other MCP server variables are inline in the manifests):
+  - mcp-server (`/mcp-server`, optional): `SENTRY_DSN`
   - api-central: `CA__PUBLIC_URL`, `CA__MCP_RESOURCE_URL=https://mcp.<domain>/mcp`
-- [ ] Cloudflare DNS record for `mcp.<domain>`.
-- [ ] ArgoCD Application for the new workload.
-- [ ] Optional: NetworkPolicy so only the ingress and mcp-server reach api-central's API port.
+- [x] Cloudflare DNS record for `mcp.<domain>`.
+- [x] ArgoCD Application for the new workload.
+- [ ] Optional: NetworkPolicy so only the ingress and mcp-server reach api-central's API port. Deferred.
 
 ## Phase 3: CI/CD (Semaphore)
 
@@ -109,7 +141,7 @@ The production URL works but is not listed anywhere yet.
 
 - [ ] **MCP Registry** (in preview, check the docs again before publishing): domain namespace `space.astro-bot/*` proved with DNS. Generate an Ed25519 key pair, add the `v=MCPv1; k=ed25519; p=<public key>` TXT record at the apex of `astro-bot.space` in Cloudflare (not under a subdomain), store the private key in Infisical. Then run the "Publish MCP" promotion. Why not `io.github.bot-astro`: GitHub OIDC login only works from GitHub Actions (we use Semaphore), and the interactive `login github` cannot publish to an org namespace yet. A domain namespace also shows users the server is really ours, the registry does not check who owns the remote URL.
 - [ ] **Anthropic Connectors Directory** and **OpenAI app directory**: check the current requirements before submitting, expect at least OAuth, tool annotations (read only, destructive), a privacy policy, a support contact, a description with examples, and a test account. Prepare a Discord test account that manages a test server with Astro and premium, for the reviewers.
-- [ ] **Website** (`astro-bot.space`): an "AI assistants" page with the URL to paste, install links that each client supports (Cursor deeplink, VS Code `vscode:mcp/install` link, the Claude and ChatGPT directory pages once listed), the Claude Code command (`/plugin marketplace add bot-astro/astro-mcp`), and the skills for other agents. Check each link format in the client's docs when building the page.
+- [x] **Website** (`astro-bot.space`): an "AI assistants" page with the URL to paste, install links that each client supports (Cursor deeplink, VS Code `vscode:mcp/install` link, the Claude and ChatGPT directory pages once listed), the Claude Code command (`/plugin marketplace add bot-astro/astro-mcp`), and the skills for other agents. Check each link format in the client's docs when building the page.
 - [ ] Announce in the support server and the changelog.
 
 ## Phase 6: operate
