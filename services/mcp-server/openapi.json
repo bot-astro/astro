@@ -5187,9 +5187,6 @@
       },
       "GuildSettingsEntity": {
         "properties": {
-          "id": {
-            "$ref": "#/components/schemas/ObjectId"
-          },
           "guild_id": {
             "type": "string"
           },
@@ -5258,9 +5255,6 @@
             "items": {
               "$ref": "#/components/schemas/InterfaceData"
             }
-          },
-          "java_locale": {
-            "type": "string"
           },
           "updates_channel_id": {
             "type": "string"
@@ -5331,18 +5325,6 @@
           "embed_style",
           "message_id"
         ]
-      },
-      "ObjectId": {
-        "properties": {
-          "timestamp": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "date": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
       },
       "PairIntegerInteger": {
         "properties": {

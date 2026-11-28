@@ -70,7 +70,7 @@ Springdoc builds the spec from the code. It reads types, nullability, enums and 
   - API description (auth, errors, premium, id format), tag descriptions, `AErrorCode` meanings.
   - Fixed the security scheme, which was registered as `sessionCookie` but referenced as `session`. It is now global.
   - `OperationCustomizer`: describes the path parameters (`guildId`, `generatorId`...) and adds the 400/401/403/404/429/500 `AErrorResponse` responses to every operation, so controllers don't repeat them.
-  - `OpenApiCustomizer`: marks non-null properties as `required`. Springdoc does not, so tools would see every response field as optional.
+  - `ModelResolver` (`snakeCaseModelResolver`): `required` and nullable (`["string", "null"]`) come from the primary constructor of our Kotlin classes, springdoc loses the nullability. A property with a default value is not required, so tools don't have to send what the API fills or ignores (the `id` of a new template).
 - Controllers: forge-style `operationId` (`guilds.generators.update`, forge splits at the last dot into group and method), descriptions, `x-forge-require-confirmation` on destructive operations, `x-forge-skip` on login, logout, media upload and the webhooks (webhooks are under a `Webhooks` tag).
 - The full replace `POST` updates are `*.replace` and `x-forge-skip`, the tools see the `PATCH` ones (`*.update`).
 - Property names are snake_case, like the JSON the API really reads and writes (the global mapper is snake_case, springdoc documented camelCase before, so generated tools would have sent fields the API ignores). `snakeCaseModelResolver` fixes it.
@@ -87,7 +87,6 @@ Springdoc builds the spec from the code. It reads types, nullability, enums and 
 ## Findings in the spec that remain
 
 - The shared Mongo entities (`GuildSettingsEntity`, `GeneratorSettings` with about 45 fields, `InterfaceData`, `TemplateData`) are request and response bodies, with no descriptions (`shared:core` has no swagger dependency).
-- `GuildSettingsEntity` also exposes `javaLocale` (a computed property) and an `id` that is an `ObjectId` object.
 - Every write returns the whole guild settings.
 - `updatesChannel.update` (`PUT`) and `interfaces.move` have no `PATCH` or dry run, they are not partial updates.
 - `discord.users.getSelf` returns the user's email.
@@ -110,9 +109,10 @@ Hardening:
 - **Code reuse (RFC 6749 4.1.2)**: an exchanged code is remembered for 10 minutes (`MACU:` → grant id), using it again deletes the grant.
 - **Revocation (RFC 7009)**: `POST /oauth/revoke` (in the metadata as `revocation_endpoint`) always answers 200. A refresh token deletes its grant, an access token only itself.
 - **Connected apps**: `GET /v2/auth/grants` lists the active grants of the user (`id`, `client_id`, `client_name`, `scopes`, `created_at`, `last_used_at` from `MGL:`, updated on every Bearer request), `DELETE /v2/auth/grants/{id}` deletes one (204, 404 if not the user's). Only with the dashboard session, a Bearer token gets 403. Marked `x-forge-skip`, so they never become tools.
-- **Rate limit**: authenticated requests (cookie or Bearer) share one bucket per user (`UserIdRateLimitFilter`), anonymous ones are limited by IP, so MCP users don't share the bucket of the MCP pod's IP.
+- **Rate limit**: authenticated requests (cookie or Bearer) share one bucket per user (`UserIdRateLimitFilter`), anonymous ones are limited by IP, so MCP users don't share the bucket of the MCP pod's IP. Behind Cloudflare, the load balancer and Traefik the remote address is Traefik: `IpRateLimitFilter` takes the address Traefik received the request from (last `X-Forwarded-For` entry) and, only when it is a Cloudflare edge, `CF-Connecting-IP`.
 - **Logout**: the dashboard logout keeps the Discord token while the user has active grants (`MUG:` set), so MCP tokens survive it.
-- **CORS**: `/oauth/token` and the metadata allow any origin without credentials.
+- **CORS**: `/oauth/token`, `/oauth/revoke` and the metadata allow any origin without credentials. `/oauth/consent` accepts only the form of its own origin (`CA__PUBLIC_URL`, explicit because behind the proxy the scheme Spring sees differs), the consent page uses `Referrer-Policy: same-origin` since `no-referrer` makes the browser send `Origin: null`.
+- **Loopback redirect URIs**: for `http://localhost` and `http://127.0.0.1` redirect URIs any port matches (RFC 8252 7.3), native clients like Claude Code listen on a random port.
 - **CIMD fetch**: OkHttp with a DNS lookup that rejects non public addresses, so the connection goes only to the checked addresses.
 
 Tests: `OAuthServerFlowTest` (`@SpringBootTest`, Testcontainers Mongo and Redis, Discord and the CIMD fetch mocked) covers authorize, consent, token, refresh, refresh and code reuse, introspection, revocation and the grants endpoints. Run with `./gradlew :services:api-central:test`, it needs Docker.

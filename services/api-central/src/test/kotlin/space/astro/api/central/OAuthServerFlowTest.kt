@@ -151,6 +151,29 @@ class OAuthServerFlowTest {
     }
 
     @Test
+    fun `anonymous requests are limited by the client IP behind Cloudflare`() {
+        fun remaining(
+            forwardedFor: String,
+            cloudflareIp: String,
+        ) = mockMvc
+            .perform(
+                get("/.well-known/oauth-authorization-server")
+                    .header("X-Forwarded-For", forwardedFor)
+                    .header("CF-Connecting-IP", cloudflareIp),
+            ).andReturn()
+            .response
+            .getHeader("X-Rate-Limit-Remaining")!!
+            .toLong()
+
+        val viaCloudflare = "203.0.113.7, 173.245.48.10"
+        val first = remaining(viaCloudflare, "203.0.113.7")
+        assertEquals(first - 1, remaining(viaCloudflare, "203.0.113.7"))
+        assertEquals(first, remaining("203.0.113.8, 173.245.48.10", "203.0.113.8"))
+        // a request that skipped Cloudflare can't pick the bucket with a forged header
+        assertEquals(first, remaining("198.51.100.1", "203.0.113.7"))
+    }
+
+    @Test
     fun `consent is rejected from another origin`() {
         val consent =
             mockMvc

@@ -9,7 +9,9 @@ import java.util.*
 
 @Document(collection = "guilds")
 data class GuildSettingsEntity(
+    // the Mongo id means nothing to API clients, guildID identifies the settings
     @Id
+    @get:JsonIgnore
     val id: ObjectId = ObjectId.get(),
     // named like the index that already exists in production (Spring would otherwise name it `guildID` and conflict)
     @Indexed(name = "guildID_1")
@@ -35,6 +37,7 @@ data class GuildSettingsEntity(
     @get:JsonIgnore
     var updatesChannel: UpdatesChannelData? = null,
 ) {
+    @get:JsonIgnore
     val javaLocale: Locale = Locale.forLanguageTag(locale)
 
     val updatesChannelId: String?
