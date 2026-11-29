@@ -23,6 +23,8 @@ import java.time.Instant
 
 private const val MIN_CODE_VERIFIER_LENGTH = 43
 private const val MAX_CODE_VERIFIER_LENGTH = 128
+private const val NOT_REQUEST_OWNER_MESSAGE =
+    "This authorization request was started for another account or your session expired, start again from your MCP client."
 
 /**
  * OAuth authorization server for MCP clients, whose `client_id` is the URL of a Client ID Metadata Document.
@@ -141,10 +143,14 @@ class OAuthServerController(
     @GetMapping(CentralApiEndpoint.OAUTH_CONSENT, produces = [MediaType.TEXT_HTML_VALUE])
     fun consentPage(
         @RequestParam("request_id") requestId: String,
+        @AuthenticationPrincipal authPrincipal: AuthPrincipal?,
     ): ResponseEntity<String> {
         val request = mcpOAuthService.getAuthRequest(requestId)
         if (request?.userId == null) {
             return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
+        }
+        if (!isRequestOwner(request, authPrincipal)) {
+            return errorPage(NOT_REQUEST_OWNER_MESSAGE)
         }
 
         val clientName = HtmlUtils.htmlEscape(request.clientName)
@@ -184,17 +190,22 @@ class OAuthServerController(
         @RequestParam("request_id") requestId: String,
         @RequestParam("decision") decision: String,
         @RequestParam("scope", required = false) scope: String?,
+        @AuthenticationPrincipal authPrincipal: AuthPrincipal?,
     ): ResponseEntity<String> {
-        if (decision != "approve") {
-            val request =
-                mcpOAuthService.denyAuthRequest(requestId)
-                    ?: return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
-            return redirectToClient(request.redirectUri, request.state, "error" to "access_denied")
-        }
-
         val request =
             mcpOAuthService.getAuthRequest(requestId)
                 ?: return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
+        // the request id is known to whoever started the authorization, so only the browser of the user who logged in
+        // can decide, otherwise an attacker could get a code for the account of a victim who opened their login link
+        if (!isRequestOwner(request, authPrincipal)) {
+            return errorPage(NOT_REQUEST_OWNER_MESSAGE)
+        }
+
+        if (decision != "approve") {
+            mcpOAuthService.denyAuthRequest(requestId)
+                ?: return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
+            return redirectToClient(request.redirectUri, request.state, "error" to "access_denied")
+        }
 
         // the user can grant less than what the client asked for, never more
         val chosenScopes = AuthScope.parse(scope)
@@ -352,6 +363,14 @@ class OAuthServerController(
 
         return isHttpLoopback && withoutPort(requestedUri) == withoutPort(registeredUri)
     }
+
+    /**
+     * The dashboard session of the user the request was bound to at login, an MCP token can't authorize another client
+     */
+    private fun isRequestOwner(
+        request: McpAuthRequest,
+        authPrincipal: AuthPrincipal?,
+    ): Boolean = authPrincipal != null && authPrincipal.mcpGrantId == null && authPrincipal.userId == request.userId
 
     private fun errorPage(message: String) =
         htmlResponse(HttpStatus.BAD_REQUEST, "<h1>Authorization failed</h1><p>${HtmlUtils.htmlEscape(message)}</p>")
