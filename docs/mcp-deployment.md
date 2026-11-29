@@ -42,20 +42,15 @@ Owner: **[claude]** can be done from this session (code, PRs, `gh`, `curl`, chec
 - [x] A1. `GET /.well-known/openai-apps-challenge` on the MCP server: returns `OPENAI_APPS_CHALLENGE` as text, 404 when empty, tested in `server.test.ts`. The env var is in infra#25 (`envs/astro/env.yml`, empty), so the token can be set during the OpenAI submission without a release.
 - [x] A2. Tools checked against the directory rules: the 23 tools all declare `readOnlyHint`, `destructiveHint` and `openWorldHint`, read and write tools are separate, no catch-all tool, nothing presents it as a "Discord connector".
 - [x] A3. PR descriptions updated (#68 challenge endpoint and Infisical paths, infra#25 env var and TXT record, astro-bot.space#53 retitled for the AI agents guide and consent page).
-- [ ] A4. **[you]** Decisions:
-  - License of `bot-astro/astro-mcp` (`plugin/LICENSE` is MIT, the main repo is AGPL-3.0). MIT is the usual choice for a plugin that only holds config and skills.
-  - Wording of the new website texts in astro-bot.space#53. The translations are already in all locales, re-sync them if the wording changes.
+- [x] A4. License of `bot-astro/astro-mcp`: MIT. Website wording in astro-bot.space#53 confirmed, translations already in all locales.
 
 ### Stage B: accounts and secrets (in parallel with A)
 
 - [x] B1. Infisical `prod`: api-central `CA__PUBLIC_URL` and `CA__MCP_RESOURCE_URL` were already set; `/mcp-server` created with `SENTRY_DSN` of the new Sentry project `bot-astro/mcp-server`.
 - [x] B2. MCP Registry key (commands checked against the registry docs, the key is hex as `mcp-publisher login dns --private-key` expects). Private key: Semaphore secret `mcp-registry` (`MCP_REGISTRY_KEY`) and Infisical prod `/ci/MCP_REGISTRY_KEY`, not in `/mcp-server` since that folder is synced to the pods. The TXT record is `cloudflare_dns_record.mcp_registry` in infra#25, created by the `terraform apply` of C3 (check: `dig TXT astro-bot.space +short`). To rotate: new key, update the record, both secrets.
 - [x] B3. Deploy key with write access on `bot-astro/astro-mcp`, private key in Semaphore secret `astro-mcp-deploy-key` (`/home/semaphore/.ssh/astro_mcp_deploy_key`) and Infisical prod `/ci/ASTRO_MCP_DEPLOY_KEY`.
-- [ ] B4. **[you]** Start the slow account steps now, they can take days:
-  - OpenAI organization verification (individual or business), submissions only come from verified developers.
-  - A paid Claude plan (Pro is enough).
-  - Re-read Discord's Developer Policy on sending Discord data to AI services (OpenAI 3.5.a).
-- [ ] B5. **[you]** Reviewer test account: a Discord account without 2FA that manages a test server with Astro and premium. **[claude]** fills the server with sample generators, templates and an interface through the MCP server once it is live (E2). Discord can ask to verify a login from a new location: give reviewers the account email too or be ready to approve it.
+- [ ] B4. Accounts: paid Claude plan and Discord Developer Policy done. **[you]** OpenAI organization verification at [organization settings](https://platform.openai.com/settings/organization/general), can take days; you must be the organization owner or have "Apps Management Write".
+- [ ] B5. **[you]** Reviewer test account: test server created (`1576734108988608512`), still to do: a Discord account without 2FA on `review@astro-bot.space` that owns it, Astro invited, premium on it. **[claude]** fills the server with sample generators, templates and an interface through the MCP server once it is live (E2). Discord can ask to verify a login from a new location: give reviewers the account email too or be ready to approve it.
 
 ### Stage C: deploy backend and infrastructure
 
@@ -106,7 +101,7 @@ F2. **[claude]** Right before submitting: the reviewer account logs in, the test
 
 F3. **[you]** Submit to the **Anthropic Connectors Directory** (claude.ai/directory/manage) with the material from E6.
 
-F4. **[you]** Submit to the **OpenAI app directory**. When the form gives the challenge token: set `OPENAI_APPS_CHALLENGE` in the infra manifest, **[claude]** opens the infra PR and checks `curl https://mcp.astro-bot.space/.well-known/openai-apps-challenge` returns it, then you continue the form.
+F4. **[you]** Submit to the **OpenAI app directory** at [platform.openai.com/plugins](https://platform.openai.com/plugins) ("Upload new or existing plugin", "With MCP"). OpenAI now calls apps "plugins" and takes a plugin ZIP with an `mcp.json`; OAuth client settings come from it. **[claude]** before E: read the [submission docs](https://developers.openai.com/apps-sdk/deploy/submission) in full, build the ZIP, and check ChatGPT works with our OAuth (CIMD, no client secret) or whether it needs a pre-registered client. The form also asks for website, support, privacy and terms URLs, a square icon (48 px or more), reviewer credentials, 5 positive and 3 negative test cases, a video URL and release notes. When the form gives the challenge token: set `OPENAI_APPS_CHALLENGE` in the infra manifest, **[claude]** opens the infra PR and checks `curl https://mcp.astro-bot.space/.well-known/openai-apps-challenge` returns it, then you continue the form.
 
 ### Stage G: during review
 
