@@ -5460,13 +5460,6 @@
             ],
             "description": "Name the VC takes when it is hidden, same placeholders as `default_name`. Null keeps the name."
           },
-          "default_status": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Voice channel status set on the temporary VCs when they are created, with the owner, activity and VC placeholders of `default_name`. Null for none."
-          },
           "user_limit": {
             "type": [
               "integer",
@@ -6196,10 +6189,19 @@
       },
       "JsonNode": {
         "properties": {
-          "missing_node": {
+          "empty": {
             "type": "boolean"
           },
-          "number": {
+          "array": {
+            "type": "boolean"
+          },
+          "null": {
+            "type": "boolean"
+          },
+          "object": {
+            "type": "boolean"
+          },
+          "float": {
             "type": "boolean"
           },
           "node_type": {
@@ -6220,6 +6222,9 @@
             "type": "boolean"
           },
           "integral_number": {
+            "type": "boolean"
+          },
+          "missing_node": {
             "type": "boolean"
           },
           "value_node": {
@@ -6259,22 +6264,10 @@
           "binary": {
             "type": "boolean"
           },
+          "number": {
+            "type": "boolean"
+          },
           "floating_point_number": {
-            "type": "boolean"
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "array": {
-            "type": "boolean"
-          },
-          "null": {
-            "type": "boolean"
-          },
-          "object": {
-            "type": "boolean"
-          },
-          "float": {
             "type": "boolean"
           },
           "embedded_value": {
@@ -6875,13 +6868,6 @@
               "null"
             ],
             "description": "Name the VC takes when it is hidden, same placeholders as `default_name`. Null keeps the name."
-          },
-          "default_status": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Voice channel status set on the temporary VCs when they are created, with the owner, activity and VC placeholders of `default_name`. Null for none."
           },
           "user_limit": {
             "type": [

@@ -22,9 +22,6 @@ internal val GENERATOR_SETTINGS_DESCRIPTIONS: Map<String, Map<String, String>> =
                     "number (`{n}`, `{nato}`, `{roman}`). Placeholders are filled in when the name is set, they don't update live.",
                 "default_locked_name" to "Name the VC takes when it is locked, same placeholders as `default_name`. Null keeps the name.",
                 "default_hidden_name" to "Name the VC takes when it is hidden, same placeholders as `default_name`. Null keeps the name.",
-                "default_status" to
-                    "Voice channel status set on the temporary VCs when they are created, with the owner, activity and VC " +
-                    "placeholders of `default_name`. Null for none.",
                 "user_limit" to "User limit of the temporary VCs, 0 to 99. Null or 0 for no limit.",
                 "bitrate" to "Bitrate of the temporary VCs in bps. Null for the Discord default.",
                 "category" to "Id of the category where temporary VCs are created. Null for the category of the generator.",

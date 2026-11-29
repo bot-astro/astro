@@ -224,17 +224,6 @@ export const GeneratorSettingsPatch: JSONObject = {
       "description": "Name of the temporary VCs. Supports placeholders: owner (`{nickname}`, `{username}`), VC (`{vc_users}`, `{vc_userlimit}`, `{vc_bitrate}`), and with premium the owner's activity (`{activity_name}`...) and the VC number (`{n}`, `{nato}`, `{roman}`). Placeholders are filled in when the name is set, they don't update live.",
       "type": "string"
     },
-    "default_status": {
-      "description": "Voice channel status set on the temporary VCs when they are created, with the owner, activity and VC placeholders of `default_name`. Null for none.",
-      "oneOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
     "default_waiting_name": {
       "description": "Name of the waiting rooms, same placeholders as `default_name` plus `{vc_name}`. The VC number placeholders only work when `default_name` uses them too.",
       "type": "string"
