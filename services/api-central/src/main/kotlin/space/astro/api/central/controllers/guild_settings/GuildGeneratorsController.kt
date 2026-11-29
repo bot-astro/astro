@@ -121,12 +121,12 @@ class GuildGeneratorsController(
                 .indexOfFirst { it.id == generatorId }
                 .takeIf { it != -1 }
                 ?: throw ANotFoundException(
-                    "Generator with ID ${updatedGeneratorSettings.id} not found for guild with id $guildId",
+                    "Generator with ID $generatorId not found for guild with id $guildId",
                 )
 
         validatePremiumRequirements(guildSettings, guildSettings.generators[generatorIndex], updatedGeneratorSettings)
 
-        guildSettings.generators[generatorIndex] = updatedGeneratorSettings
+        guildSettings.generators[generatorIndex] = updatedGeneratorSettings.copy(id = generatorId)
         guildSettingsRepository.save(guildSettings)
         return ResponseEntity.ok(guildSettings)
     }
