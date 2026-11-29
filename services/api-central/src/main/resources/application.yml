@@ -185,6 +185,6 @@ central:
     cors-allowed-origins:
       - ${CA__CORS_ALLOWED_ORIGIN}
     public-url: ${CA__PUBLIC_URL}
-    mcp-resource-url: ${CA__MCP_RESOURCE_URL:http://localhost:9002/mcp}
+    mcp-resource-url: ${CA__MCP_RESOURCE_URL}
     chargebee-webhook-token: ${CA__CHARGEBEE_WEBHOOK_TOKEN}
     vote-tracker-webhook-secret: ${CA__VOTE_TRACKER_WEBHOOK_SECRET}

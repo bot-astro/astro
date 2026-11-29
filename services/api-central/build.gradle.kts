@@ -2,7 +2,7 @@ project.version = "6.0.0"
 
 plugins {
     id("service-conventions")
-    id("openapi-conventions")
+    alias(libs.plugins.springdoc.openapi)
 }
 
 // the AWS SDK needs the coroutines version it was built against, Spring Boot's BOM would downgrade it
@@ -29,15 +29,20 @@ dependencies {
     }
     implementation(libs.nanoid)
     implementation(libs.chargebee)
-
-    testImplementation(libs.bundles.spring.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// generateOpenApiDocs boots the service with the `openapi` profile and saves the spec served at apiDocsUrl
 openApi {
     apiDocsUrl = "http://localhost:9011/docs/openapi.json"
     outputDir = rootProject.layout.projectDirectory.dir("services/mcp-server")
     outputFileName = "openapi.json"
+    customBootRun {
+        args = listOf("--spring.profiles.active=openapi")
+    }
+}
+
+listOf("generateOpenApiDocs", "forkedSpringBootRun", "forkedSpringBootStop").forEach {
+    tasks.named(it) { notCompatibleWithConfigurationCache("the springdoc plugin tasks reference other tasks") }
 }
 
 jib {

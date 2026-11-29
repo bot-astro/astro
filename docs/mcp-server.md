@@ -115,8 +115,6 @@ Hardening:
 - **Loopback redirect URIs**: for `http://localhost` and `http://127.0.0.1` redirect URIs any port matches (RFC 8252 7.3), native clients like Claude Code listen on a random port.
 - **CIMD fetch**: OkHttp with a DNS lookup that rejects non public addresses, so the connection goes only to the checked addresses.
 
-Tests: `OAuthServerFlowTest` (`@SpringBootTest`, Testcontainers Mongo and Redis, Discord and the CIMD fetch mocked) covers authorize, consent, token, refresh, refresh and code reuse, introspection, revocation and the grants endpoints. Run with `./gradlew :services:api-central:test`, it needs Docker.
-
 Not done yet:
 
 - Set `CA__PUBLIC_URL` (issuer) and `CA__MCP_RESOURCE_URL` in api-central and the matching variables of the MCP server in each environment, and deploy it (manifests in bot-astro/infra).

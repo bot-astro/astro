@@ -30,7 +30,7 @@ Bugs found by that test and fixed in #68:
 Open:
 
 - License of `bot-astro/astro-mcp` (MIT in `plugin/LICENSE`, the main repo is AGPL-3.0).
-- Manual setup: Infisical prod `CA__PUBLIC_URL` and `CA__MCP_RESOURCE_URL` for api-central, `SENTRY_DSN` at `/mcp-server` (optional), Sentry project, Semaphore secrets `mcp-registry` and `astro-mcp-deploy-key`, GHCR pull access, `terraform apply` for the DNS record.
+- Manual setup: `SENTRY_DSN` at `/mcp-server` (optional), Sentry project, Semaphore secrets `mcp-registry` and `astro-mcp-deploy-key`, GHCR pull access, `terraform apply` for the DNS record.
 - Order: merge #68, deploy api-central, push the first mcp-server image, merge infra#25, then Phase 4 in production with the real clients (Claude, ChatGPT, Cursor, VS Code).
 - Website translations of the new keys after the wording is confirmed, merge #53 only once `mcp.astro-bot.space` is live.
 - Phase 5 (registry key and TXT record, directory submissions, directory links on the AI assistants page) and Phase 6 alerts.
@@ -71,7 +71,6 @@ api-central:
 - [x] Rate limit by user for Bearer requests. `IpRateLimitFilter` uses `remoteAddr`, so every MCP user would share the MCP pod's IP and one bucket. Enable `UserIdRateLimitFilter` for authenticated requests (it is commented out in `SecurityConfig`) and keep the IP limit for anonymous ones.
 - [x] Grant management: `GET /v2/auth/grants` (connected apps of the user) and `DELETE /v2/auth/grants/{id}`, plus RFC 7009 `POST /oauth/revoke`. Directories expect users to be able to disconnect an app.
 - [x] Revoke the tokens of a reused authorization code.
-- [x] Integration test of the OAuth flow (authorize, consent, token, refresh, reuse, introspect). api-central has no test setup yet: add `@SpringBootTest` with Testcontainers for Mongo and Redis, Discord mocked.
 
 MCP server:
 

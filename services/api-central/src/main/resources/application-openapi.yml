@@ -15,11 +15,11 @@ management:
 
 spring:
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/AstroOpenApi}
+    uri: mongodb://localhost:27017/AstroOpenApi
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      host: localhost
+      port: 6379
       database: 0
 
 sentry:

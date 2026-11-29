@@ -233,13 +233,8 @@ promotions:
     pipeline_file: deploy/entitlements-expiration-job/production.yml
 
   # mcp-server
-  # Staging deploy disabled for now (pipeline file kept, re-enable by uncommenting):
-  # - name: Deploy mcp-server to staging
-  #   pipeline_file: deploy/mcp-server/staging.yml
-  #   auto_promote:
-  #     when: |
-  #       result = 'passed' and branch = 'master' and change_in(['/services/mcp-server/', '/.semaphore/'], { branch_range: '$SEMAPHORE_GIT_COMMIT_RANGE' })
   - name: Deploy mcp-server to production
     pipeline_file: deploy/mcp-server/production.yml
+
   - name: Publish MCP
     pipeline_file: publish/mcp.yml
