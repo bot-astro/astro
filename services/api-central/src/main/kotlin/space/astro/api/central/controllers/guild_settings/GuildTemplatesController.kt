@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.MergePatchHelper
 import space.astro.api.central.components.SupportsDryRun
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
@@ -33,6 +34,7 @@ class GuildTemplatesController(
     private val premiumManager: PremiumManager,
     private val mergePatchHelper: MergePatchHelper,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.templates.create",
         summary = "Create template",
@@ -69,7 +71,6 @@ class GuildTemplatesController(
                 "The `id` of the body is ignored, the path decides which template is updated. " +
                 "Returns the updated guild settings. Idempotent. " +
                 "Prefer the PATCH endpoint, which changes only the fields you send.",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @PostMapping(CentralApiEndpoint.GUILD_SETTINGS_TEMPLATE)
     @CanManageGuildMiddleware
@@ -93,6 +94,7 @@ class GuildTemplatesController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.templates.update",
         summary = "Update template",
@@ -127,6 +129,7 @@ class GuildTemplatesController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.templates.delete",
         summary = "Delete template",

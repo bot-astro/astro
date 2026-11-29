@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.MergePatchHelper
 import space.astro.api.central.components.SupportsDryRun
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
@@ -26,6 +27,7 @@ class GuildConnectionsController(
     private val premiumManager: PremiumManager,
     private val mergePatchHelper: MergePatchHelper,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.connections.create",
         summary = "Create connection",
@@ -61,7 +63,6 @@ class GuildConnectionsController(
             "Replaces the connection with the request body, it is not a partial update: send all the fields. " +
                 "Returns the updated guild settings. Idempotent. " +
                 "Prefer the PATCH endpoint, which changes only the fields you send.",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @PostMapping(CentralApiEndpoint.GUILD_SETTINGS_CONNECTION)
     @CanManageGuildMiddleware
@@ -85,6 +86,7 @@ class GuildConnectionsController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.connections.update",
         summary = "Update connection",
@@ -119,6 +121,7 @@ class GuildConnectionsController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.connections.delete",
         summary = "Delete connection",

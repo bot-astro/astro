@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.MergePatchHelper
 import space.astro.api.central.components.SupportsDryRun
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
@@ -32,6 +33,7 @@ class GuiltInterfaceController(
     private val premiumManager: PremiumManager,
     private val mergePatchHelper: MergePatchHelper,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.interfaces.create",
         summary = "Create interface",
@@ -85,7 +87,6 @@ class GuiltInterfaceController(
                 "Edits the interface message on Discord. Changing the embed style or the order of the buttons needs premium " +
                 "(403 PREMIUM_REQUIRED). Returns the updated guild settings. Idempotent. " +
                 "Prefer the PATCH endpoint, which changes only the fields you send.",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @PostMapping(CentralApiEndpoint.GUILD_SETTINGS_INTERFACE)
     @CanManageGuildMiddleware
@@ -125,6 +126,7 @@ class GuiltInterfaceController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.interfaces.update",
         summary = "Update interface",
@@ -178,6 +180,7 @@ class GuiltInterfaceController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.interfaces.move",
         summary = "Move interface to another channel",
@@ -224,6 +227,7 @@ class GuiltInterfaceController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.interfaces.delete",
         summary = "Delete interface",

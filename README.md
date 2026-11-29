@@ -87,7 +87,7 @@ It interacts with:
 #### `api-central`
 A REST api for the bot, it's used by the dashboard to retrieve settings and data from the bot database.  
 
-User authentication is managed via a combination of JWT tokens and session cookies, [docs/authentication.md](docs/authentication.md) explains how.  
+Users log in with Discord OAuth and get a session cookie, MCP clients use OAuth access tokens issued by api-central itself, [docs/authentication.md](docs/authentication.md) explains how.  
 
 #### `entitlements-expiration-job`
 Simple service that checks for expired Discord premium application entitlements and updates the bot database.  

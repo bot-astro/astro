@@ -16,7 +16,6 @@ import { cors } from 'hono/cors';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { LRUCache } from 'lru-cache';
 import { registerTools, tools } from './tools/index.js';
-import { exposedTools } from './exposed-tools.js';
 import { instructions, registerSkills } from './skills.js';
 import { currentRequestId, flushTelemetry, introspectionFailures, logger, reportError, toolCalls, toolDuration, version } from './observability.js';
 
@@ -146,7 +145,7 @@ const handler = createMcpHandler(
     const token = ctx.authInfo?.token;
     const canWrite = ctx.authInfo?.scopes.includes('guilds:write') ?? false;
     // api-central rejects the writes of a read only token, so the agent should not see the tools for them
-    const available = exposedTools(tools).filter((tool) => canWrite || tool.annotations?.readOnlyHint === true);
+    const available = tools.filter((tool) => canWrite || tool.annotations?.readOnlyHint === true);
     // one registration per tool so the fetch knows which tool it measures
     for (const tool of available) {
       registerTools(server, [tool], {

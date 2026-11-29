@@ -3,8 +3,6 @@ package space.astro.api.central.controllers
 import com.chargebee.v4.models.hostedPage.params.HostedPageCheckoutNewForItemsParams
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
-import io.swagger.v3.oas.annotations.extensions.Extension
-import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -156,7 +154,6 @@ class ChargebeeController(
         operationId = "webhooks.chargebee.subscriptionCreated",
         tags = [OpenApiConfiguration.WEBHOOKS_TAG],
         security = [SecurityRequirement(name = OpenApiConfiguration.CHARGEBEE_WEBHOOK_SECURITY_NAME)],
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "Subscription created webhook",
         description = "Called by Chargebee, authenticated with basic auth by the security config",
     )
@@ -192,7 +189,6 @@ class ChargebeeController(
         operationId = "webhooks.chargebee.subscriptionCancelled",
         tags = [OpenApiConfiguration.WEBHOOKS_TAG],
         security = [SecurityRequirement(name = OpenApiConfiguration.CHARGEBEE_WEBHOOK_SECURITY_NAME)],
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "Subscription cancelled webhook",
         description = "Called by Chargebee, authenticated with basic auth by the security config",
     )

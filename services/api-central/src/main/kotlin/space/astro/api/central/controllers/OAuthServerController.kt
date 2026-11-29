@@ -16,6 +16,7 @@ import space.astro.api.central.services.InvalidClientMetadataException
 import space.astro.api.central.services.McpClientMetadataService
 import space.astro.api.central.services.McpOAuthService
 import space.astro.api.central.services.McpTokenPair
+import space.astro.shared.core.properties.FrontendProperties
 import space.astro.shared.core.properties.api_central.CentralApiProperties
 import space.astro.shared.core.utils.api.CentralApiEndpoint
 import java.net.URI
@@ -23,12 +24,13 @@ import java.time.Instant
 
 private const val MIN_CODE_VERIFIER_LENGTH = 43
 private const val MAX_CODE_VERIFIER_LENGTH = 128
-private const val NOT_REQUEST_OWNER_MESSAGE =
-    "This authorization request was started for another account or your session expired, start again from your MCP client."
+
+/** Page of the website where the user gives consent, it uses the `/v2/auth/mcp-requests` endpoints */
+private const val CONSENT_PAGE_PATH = "/authorize"
 
 /**
  * OAuth authorization server for MCP clients, whose `client_id` is the URL of a Client ID Metadata Document.
- * Users log in with the same Discord OAuth flow of the dashboard, then they have to give consent to the client.
+ * Users log in with the same Discord OAuth flow of the dashboard, then they give consent to the client on the website.
  *
  * Hidden from the OpenAPI spec because these are not endpoints to expose as tools.
  */
@@ -36,6 +38,7 @@ private const val NOT_REQUEST_OWNER_MESSAGE =
 @RestController
 class OAuthServerController(
     centralApiProperties: CentralApiProperties,
+    private val frontendProperties: FrontendProperties,
     private val mcpClientMetadataService: McpClientMetadataService,
     private val mcpOAuthService: McpOAuthService,
 ) {
@@ -122,100 +125,25 @@ class OAuthServerController(
                 ),
             )
 
+        val consentPath = "$CONSENT_PAGE_PATH?request_id=$requestId"
         val next =
             if (authPrincipal != null) {
-                UriComponentsBuilder
-                    .fromPath(CentralApiEndpoint.OAUTH_CONSENT)
-                    .queryParam("request_id", requestId)
+                URI(frontendProperties.baseUrl + consentPath)
             } else {
+                // the login binds the request to the user, then the Discord callback redirects to the consent page
                 UriComponentsBuilder
                     .fromPath(CentralApiEndpoint.DISCORD_LOGIN)
-                    .queryParam("redirect_path", "/")
-                    .queryParam("mcp_request_id", requestId)
+                    .queryParam("redirect_path", "{redirectPath}")
+                    .queryParam("mcp_request_id", "{requestId}")
+                    .encode()
+                    .buildAndExpand(consentPath, requestId)
+                    .toUri()
             }
 
         return ResponseEntity
             .status(HttpStatus.FOUND)
-            .location(next.build().toUri())
+            .location(next)
             .build()
-    }
-
-    @GetMapping(CentralApiEndpoint.OAUTH_CONSENT, produces = [MediaType.TEXT_HTML_VALUE])
-    fun consentPage(
-        @RequestParam("request_id") requestId: String,
-        @AuthenticationPrincipal authPrincipal: AuthPrincipal?,
-    ): ResponseEntity<String> {
-        val request = mcpOAuthService.getAuthRequest(requestId)
-        if (request?.userId == null) {
-            return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
-        }
-        if (!isRequestOwner(request, authPrincipal)) {
-            return errorPage(NOT_REQUEST_OWNER_MESSAGE)
-        }
-
-        val clientName = HtmlUtils.htmlEscape(request.clientName)
-        val clientHost = HtmlUtils.htmlEscape(URI(request.clientId).host)
-        val escapedRequestId = HtmlUtils.htmlEscape(requestId)
-        val scopeChoice =
-            if (AuthScope.GUILDS_WRITE in request.scopes) {
-                """
-                <p>It asks to read and change the settings of the servers you manage, as you can in the dashboard.</p>
-                <p>
-                  <label><input type="radio" name="scope" value="${AuthScope.GUILDS_WRITE}" checked> Read and change</label><br>
-                  <label><input type="radio" name="scope" value="${AuthScope.GUILDS_READ}"> Read only</label>
-                </p>
-                """.trimIndent()
-            } else {
-                "<p>It will be able to read the settings of the servers you manage, but not change them.</p>"
-            }
-
-        return htmlResponse(
-            HttpStatus.OK,
-            """
-            <h1>Authorize $clientName?</h1>
-            <p><strong>$clientName</strong> (<code>$clientHost</code>) wants to access your Astro account.</p>
-            <p>Only continue if you started this from an app you trust.</p>
-            <form method="post" action="${CentralApiEndpoint.OAUTH_CONSENT}">
-              <input type="hidden" name="request_id" value="$escapedRequestId">
-              $scopeChoice
-              <button type="submit" name="decision" value="approve">Allow</button>
-              <button type="submit" name="decision" value="deny">Deny</button>
-            </form>
-            """.trimIndent(),
-        )
-    }
-
-    @PostMapping(CentralApiEndpoint.OAUTH_CONSENT, consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
-    fun consent(
-        @RequestParam("request_id") requestId: String,
-        @RequestParam("decision") decision: String,
-        @RequestParam("scope", required = false) scope: String?,
-        @AuthenticationPrincipal authPrincipal: AuthPrincipal?,
-    ): ResponseEntity<String> {
-        val request =
-            mcpOAuthService.getAuthRequest(requestId)
-                ?: return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
-        // the request id is known to whoever started the authorization, so only the browser of the user who logged in
-        // can decide, otherwise an attacker could get a code for the account of a victim who opened their login link
-        if (!isRequestOwner(request, authPrincipal)) {
-            return errorPage(NOT_REQUEST_OWNER_MESSAGE)
-        }
-
-        if (decision != "approve") {
-            mcpOAuthService.denyAuthRequest(requestId)
-                ?: return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
-            return redirectToClient(request.redirectUri, request.state, "error" to "access_denied")
-        }
-
-        // the user can grant less than what the client asked for, never more
-        val chosenScopes = AuthScope.parse(scope)
-        val grantedScopes = if (chosenScopes != null && request.scopes.containsAll(chosenScopes)) chosenScopes else request.scopes
-
-        val (_, code) =
-            mcpOAuthService.approveAuthRequest(requestId, grantedScopes)
-                ?: return errorPage("This authorization request is not valid or has expired, start again from your MCP client.")
-
-        return redirectToClient(request.redirectUri, request.state, "code" to code)
     }
 
     @PostMapping(CentralApiEndpoint.OAUTH_TOKEN, consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
@@ -342,8 +270,6 @@ class OAuthServerController(
             .status(HttpStatus.FOUND)
             .location(uri)
             .cacheControl(CacheControl.noStore())
-            // with no-referrer the browser sends "Origin: null" on the consent form post
-            .header("Referrer-Policy", "same-origin")
             .build()
     }
 
@@ -364,14 +290,6 @@ class OAuthServerController(
         return isHttpLoopback && withoutPort(requestedUri) == withoutPort(registeredUri)
     }
 
-    /**
-     * The dashboard session of the user the request was bound to at login, an MCP token can't authorize another client
-     */
-    private fun isRequestOwner(
-        request: McpAuthRequest,
-        authPrincipal: AuthPrincipal?,
-    ): Boolean = authPrincipal != null && authPrincipal.mcpGrantId == null && authPrincipal.userId == request.userId
-
     private fun errorPage(message: String) =
         htmlResponse(HttpStatus.BAD_REQUEST, "<h1>Authorization failed</h1><p>${HtmlUtils.htmlEscape(message)}</p>")
 
@@ -383,8 +301,6 @@ class OAuthServerController(
             .status(status)
             .contentType(MediaType.TEXT_HTML)
             .cacheControl(CacheControl.noStore())
-            // with no-referrer the browser sends "Origin: null" on the consent form post
-            .header("Referrer-Policy", "same-origin")
             .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
             .body(
                 """

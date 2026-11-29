@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
 import space.astro.api.central.models.requests.UpdatesChannelUpdateBody
 import space.astro.shared.core.clients.BotApiClient
@@ -19,6 +20,7 @@ class GuildUpdatesChannelController(
     private val botApiClient: BotApiClient,
     private val guildSettingsRepository: GuildSettingsRepository,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.updatesChannel.update",
         summary = "Update updates channel",

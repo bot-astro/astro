@@ -3,8 +3,6 @@ package space.astro.api.central.controllers
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
-import io.swagger.v3.oas.annotations.extensions.Extension
-import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.security.SecurityRequirements
@@ -16,7 +14,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.util.UriComponentsBuilder
 import space.astro.api.central.models.auth.AuthPrincipal
+import space.astro.api.central.models.auth.AuthScope
+import space.astro.api.central.models.mcp.McpAuthRequest
+import space.astro.api.central.models.requests.McpAuthDecisionBody
 import space.astro.api.central.models.responses.AuthUserResponse
+import space.astro.api.central.models.responses.McpAuthDecisionResponse
+import space.astro.api.central.models.responses.McpAuthRequestResponse
 import space.astro.api.central.models.responses.McpGrantResponse
 import space.astro.api.central.services.AuthSessionService
 import space.astro.api.central.services.DiscordUserTokenPersistenceService
@@ -31,6 +34,7 @@ import space.astro.shared.core.models.analytics.InstallEventData
 import space.astro.shared.core.models.database.UserEntity
 import space.astro.shared.core.properties.DiscordOAuthProperties
 import space.astro.shared.core.properties.FrontendProperties
+import space.astro.shared.core.properties.api_central.CentralApiProperties
 import space.astro.shared.core.repositories.mongo.UserRepository
 import space.astro.shared.core.utils.api.CentralApiEndpoint
 import java.net.URI
@@ -42,6 +46,7 @@ private val log = KotlinLogging.logger { }
 
 private const val UNKNOWN_INSTALL_SOURCE = "unknown"
 private const val MAX_INSTALL_SOURCE_LENGTH = 64
+private const val MCP_REQUEST_NOT_FOUND_MESSAGE = "Authorization request not found or expired, start again from your MCP client"
 
 @RestController
 @RequestMapping
@@ -54,12 +59,12 @@ class AuthController(
     private val oAuthStateService: OAuthStateService,
     private val mcpOAuthService: McpOAuthService,
     private val frontendProperties: FrontendProperties,
+    private val centralApiProperties: CentralApiProperties,
     private val userRepository: UserRepository,
     private val bigQueryService: BigQueryService,
 ) {
     @Operation(
         operationId = "auth.login",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "Login via Discord",
         description =
             "Perform Discord OAuth flow, " +
@@ -183,18 +188,9 @@ class AuthController(
                 )
             }
 
+            // the redirect path of an MCP authorization is the consent page of the website
             if (oAuthState.mcpRequestId != null) {
                 mcpOAuthService.setAuthRequestUser(oAuthState.mcpRequestId, discordUser.id)
-                return ResponseEntity
-                    .status(HttpStatus.FOUND)
-                    .location(
-                        UriComponentsBuilder
-                            .fromPath(CentralApiEndpoint.OAUTH_CONSENT)
-                            .queryParam("request_id", oAuthState.mcpRequestId)
-                            .build()
-                            .toUri(),
-                    ).headers(headers)
-                    .build()
             }
 
             return ResponseEntity
@@ -246,7 +242,6 @@ class AuthController(
         summary = "Logout",
         description = "Logout and delete the session cookie",
         operationId = "auth.logout",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @ApiResponses(
         ApiResponse(
@@ -274,7 +269,6 @@ class AuthController(
 
     @Operation(
         operationId = "auth.grants.list",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "List connected apps",
         description = "Returns the MCP clients the logged in user has authorized and that still have valid tokens. Dashboard session only.",
     )
@@ -300,7 +294,6 @@ class AuthController(
 
     @Operation(
         operationId = "auth.grants.delete",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "Disconnect an app",
         description = "Revokes every access and refresh token of the grant. Dashboard session only.",
     )
@@ -319,6 +312,101 @@ class AuthController(
             throw ANotFoundException("Grant not found")
         }
         return ResponseEntity.noContent().build()
+    }
+
+    @Operation(
+        operationId = "auth.mcpRequests.get",
+        summary = "Get an MCP authorization request",
+        description =
+            "Returns the MCP client asking for access and the scopes it asks for, for the consent page. " +
+                "Dashboard session only, and only for the user who logged in during the authorization.",
+    )
+    @ApiResponses(
+        ApiResponse(responseCode = "403", description = "The request belongs to another user."),
+        ApiResponse(responseCode = "404", description = "The request does not exist, has expired or was already answered."),
+    )
+    @GetMapping(CentralApiEndpoint.AUTH_MCP_REQUEST)
+    fun getMcpRequest(
+        @PathVariable requestId: String,
+        @AuthenticationPrincipal authPrincipal: AuthPrincipal,
+    ): ResponseEntity<McpAuthRequestResponse> {
+        val request = getOwnMcpRequest(requestId, authPrincipal)
+
+        return ResponseEntity.ok(
+            McpAuthRequestResponse(
+                clientId = request.clientId,
+                clientName = request.clientName,
+                clientHost = URI(request.clientId).host,
+                scopes = request.scopes,
+            ),
+        )
+    }
+
+    @Operation(
+        operationId = "auth.mcpRequests.answer",
+        summary = "Answer an MCP authorization request",
+        description =
+            "Approves or denies the access of the MCP client, a request can be answered once. " +
+                "Returns the URL of the client to send the browser to. Dashboard session only.",
+    )
+    @ApiResponses(
+        ApiResponse(responseCode = "400", description = "The scopes are unknown or more than the requested ones."),
+        ApiResponse(responseCode = "403", description = "The request belongs to another user."),
+        ApiResponse(responseCode = "404", description = "The request does not exist, has expired or was already answered."),
+    )
+    @PostMapping(CentralApiEndpoint.AUTH_MCP_REQUEST)
+    fun answerMcpRequest(
+        @PathVariable requestId: String,
+        @RequestBody body: McpAuthDecisionBody,
+        @AuthenticationPrincipal authPrincipal: AuthPrincipal,
+    ): ResponseEntity<McpAuthDecisionResponse> {
+        val request = getOwnMcpRequest(requestId, authPrincipal)
+
+        val params =
+            if (body.approve) {
+                // the user can grant less than what the client asked for, never more
+                val scopes =
+                    if (body.scopes == null) {
+                        request.scopes
+                    } else {
+                        AuthScope.parse(body.scopes.joinToString(" "))?.takeIf { request.scopes.containsAll(it) }
+                            ?: throw ABadRequestException("Grant only some of the requested scopes", param = "scopes")
+                    }
+                val (_, code) =
+                    mcpOAuthService.approveAuthRequest(requestId, scopes)
+                        ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
+                "code" to code
+            } else {
+                mcpOAuthService.denyAuthRequest(requestId) ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
+                "error" to "access_denied"
+            }
+
+        val redirectUrl =
+            UriComponentsBuilder
+                .fromUriString(request.redirectUri)
+                .queryParam(params.first, params.second)
+                .also { if (request.state != null) it.queryParam("state", request.state) }
+                .queryParam("iss", centralApiProperties.publicUrl.trimEnd('/'))
+                .build()
+                .encode()
+                .toUriString()
+
+        return ResponseEntity.ok(McpAuthDecisionResponse(redirectUrl))
+    }
+
+    // the request id is known to whoever started the authorization, so only the session of the user who logged in
+    // can answer, otherwise an attacker could get a code for the account of a victim who opened their login link
+    private fun getOwnMcpRequest(
+        requestId: String,
+        authPrincipal: AuthPrincipal,
+    ): McpAuthRequest {
+        requireDashboardSession(authPrincipal)
+
+        val request = mcpOAuthService.getAuthRequest(requestId) ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
+        if (request.userId != authPrincipal.userId) {
+            throw AUnauthorizedException("This authorization request was started for another account, start again from your MCP client")
+        }
+        return request
     }
 
     // an MCP client must not be able to see or revoke the other apps of the user

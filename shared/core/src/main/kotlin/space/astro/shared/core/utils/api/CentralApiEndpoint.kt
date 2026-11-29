@@ -7,10 +7,10 @@ object CentralApiEndpoint {
     const val LOGOUT = "/v2/auth/logout"
     const val AUTH_GRANTS = "/v2/auth/grants"
     const val AUTH_GRANT = "/v2/auth/grants/{grantId}"
+    const val AUTH_MCP_REQUEST = "/v2/auth/mcp-requests/{requestId}"
 
     const val OAUTH_SERVER_METADATA = "/.well-known/oauth-authorization-server"
     const val OAUTH_AUTHORIZE = "/oauth/authorize"
-    const val OAUTH_CONSENT = "/oauth/consent"
     const val OAUTH_TOKEN = "/oauth/token"
     const val OAUTH_INTROSPECT = "/oauth/introspect"
     const val OAUTH_REVOKE = "/oauth/revoke"

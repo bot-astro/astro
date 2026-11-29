@@ -131,7 +131,6 @@ class SecurityConfig(
                         CentralApiEndpoint.DISCORD_OAUTH_CALLBACK,
                         CentralApiEndpoint.OAUTH_SERVER_METADATA,
                         CentralApiEndpoint.OAUTH_AUTHORIZE,
-                        CentralApiEndpoint.OAUTH_CONSENT,
                         CentralApiEndpoint.OAUTH_TOKEN,
                         CentralApiEndpoint.OAUTH_INTROSPECT,
                         CentralApiEndpoint.OAUTH_REVOKE,

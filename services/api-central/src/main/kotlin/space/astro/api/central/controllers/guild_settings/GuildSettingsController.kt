@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.MergePatchHelper
 import space.astro.api.central.components.SupportsDryRun
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
@@ -33,6 +34,7 @@ class GuildSettingsController(
     private val temporaryVCRepository: TemporaryVCRepository,
     private val mergePatchHelper: MergePatchHelper,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.settings.get",
         summary = "Get guild settings",
@@ -73,7 +75,6 @@ class GuildSettingsController(
             "Sets the language of the bot in the guild and whether Astro keeps working when it lacks the Administrator permission. " +
                 "Both fields are required and replace the current values. Returns the updated guild settings. " +
                 "Prefer the PATCH endpoint, which changes only the fields you send.",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @PostMapping(CentralApiEndpoint.GUILD_SETTINGS)
     @CanManageGuildMiddleware
@@ -94,6 +95,7 @@ class GuildSettingsController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.settings.update",
         summary = "Update guild settings",
@@ -140,7 +142,6 @@ class GuildSettingsController(
                 "All four fields are replaced: a missing or null field resets it to the default Astro value, " +
                 "so send the current values of the fields that must stay. " +
                 "Avatar and banner are image urls, upload them with the media endpoints first.",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @PostMapping(CentralApiEndpoint.GUILD_SETTINGS_PROFILE)
     @CanManageGuildMiddleware
@@ -172,6 +173,7 @@ class GuildSettingsController(
         return ResponseEntity.ok().build()
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.settings.updateProfile",
         summary = "Update bot profile",

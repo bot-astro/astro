@@ -62,7 +62,7 @@ Claude, ChatGPT, Cursor, VS Code, Claude Code --HTTPS + OAuth (api-central is th
 
 - api-central is the only source of truth: endpoints, OAuth, scopes, permissions.
 - The MCP server has no state and no secrets of its own, it can be scaled and rolled back freely.
-- Deploy order: api-central before the MCP server. The allow-list of exposed tools is explicit, so a newer api-central never breaks an older MCP server.
+- Deploy order: api-central before the MCP server. The tools are generated from the committed `openapi.json`, so a newer api-central never breaks an older MCP server.
 
 ## Phase 0: code needed before deploying
 
@@ -100,13 +100,14 @@ Website (`astro-bot.space` repo):
 
 - [x] Privacy policy and terms sections about AI clients: what data the connector reads and changes, retention of tokens (1 h access, 30 days refresh), how to disconnect.
 - [x] "Connected apps" page in the dashboard on top of the grant endpoints.
+- [x] Consent page (`/authorize`) in the website style, on top of `/v2/auth/mcp-requests/{id}`, replacing the HTML page served by api-central.
 
 ## Phase 1: generation pipeline
 
 - [x] api-central: add `springdoc-openapi-gradle-plugin`, `generateOpenApiDocs` writes `services/mcp-server/openapi.json`. Spring profile `openapi` that disables Discord, Chargebee and BigQuery startup calls.
 - [x] `justfile`: `mcp-generate` = `generateOpenApiDocs` + `npm run generate` + format.
 - [x] Semaphore drift check, on every branch when `services/api-central/`, `shared/` or `services/mcp-server/` change: start Mongo and Redis with `sem-service`, run `just mcp-generate`, `git diff --exit-code services/mcp-server`. A failure means "run `just mcp-generate` and commit".
-- [x] `npm test` already fails if an allow-listed tool disappears from the generated set (`exposedTools` throws).
+- [x] `npm test` fails if the generated set does not have the 22 tools.
 
 ## Phase 2: infrastructure (`infra` repo)
 

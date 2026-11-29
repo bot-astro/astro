@@ -13,68 +13,6 @@ import {
  */
 export const tools: readonly Tool[] = [
   {
-    name: "guilds_settings_clearVcCache",
-    title: "Clear temporary VCs cache",
-    description: "Forgets which voice channels Astro tracks as temporary VCs in the guild. Use it when temporary VCs got stuck or out of sync, for example after being deleted manually. The VCs are not deleted from Discord.\n\nConfirm with the user before calling this tool. This stops Astro from tracking the current temporary VCs of the guild.\n\nDELETE /v2/guilds/{guildId}/settings/vcs/cache",
-    inputSchema: {
-      type: "object",
-      properties: {
-        "path": {
-          "additionalProperties": false,
-          "properties": {
-            "guildId": {
-              "description": "Id of the Discord guild (server). The user must be allowed to manage it.",
-              "type": "string"
-            }
-          },
-          "required": [
-            "guildId"
-          ],
-          "type": "object"
-        }
-      },
-      required: [
-        "path"
-      ],
-      additionalProperties: false,
-    },
-    annotations: {
-      "destructiveHint": true,
-      "idempotentHint": true,
-      "openWorldHint": true,
-      "readOnlyHint": false,
-      "title": "Clear temporary VCs cache"
-    },
-    [OPERATION]: {
-      method: "DELETE",
-      path: "/v2/guilds/{guildId}/settings/vcs/cache",
-      pathOf: encodePath`/v2/guilds/${"guildId"}/settings/vcs/cache`,
-      responses: {
-        schemas: {
-          "204": null,
-          "401": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "403": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "404": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "429": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "500": {
-            "$ref": "#/$defs/AErrorResponse"
-          }
-        },
-        $defs: {
-          "AErrorResponse": AErrorResponse,
-        },
-      },
-    },
-  },
-  {
     name: "guilds_settings_get",
     title: "Get guild settings",
     description: "Returns the full configuration of Astro in the guild: language, bot profile, premium status, generators, interfaces, voice roles (connections), templates and entitlements. Creates the default settings if the guild has none yet. Read this first to learn the ids needed by the other guild endpoints. Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild.\n\nGET /v2/guilds/{guildId}/settings",

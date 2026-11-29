@@ -1124,7 +1124,8 @@
             }
           }
         },
-        "x-forge-require-confirmation": "This creates new channels in the Discord guild."
+        "x-forge-require-confirmation": "This creates new channels in the Discord guild.",
+        "x-forge-skip": true
       }
     },
     "/v2/guilds/{guildId}/settings/profile": {
@@ -3002,7 +3003,8 @@
             }
           }
         },
-        "x-forge-require-confirmation": "This uses up one upgrade of the user\u0027s subscription."
+        "x-forge-require-confirmation": "This uses up one upgrade of the user\u0027s subscription.",
+        "x-forge-skip": true
       },
       "delete": {
         "tags": [
@@ -3094,7 +3096,8 @@
             }
           }
         },
-        "x-forge-require-confirmation": "This removes premium from the guild."
+        "x-forge-require-confirmation": "This removes premium from the guild.",
+        "x-forge-skip": true
       }
     },
     "/v2/guilds/{guildId}/premium/entitlements/refresh": {
@@ -3187,7 +3190,8 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
       }
     },
     "/v2/guilds/{guildId}/media": {
@@ -3296,7 +3300,8 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
       },
       "post": {
         "tags": [
@@ -3569,7 +3574,190 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
+      }
+    },
+    "/v2/auth/mcp-requests/{requestId}": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Get an MCP authorization request",
+        "description": "Returns the MCP client asking for access and the scopes it asks for, for the consent page. Dashboard session only, and only for the user who logged in during the authorization.",
+        "operationId": "auth.mcpRequests.get",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "The request belongs to another user.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpAuthRequestResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The request does not exist, has expired or was already answered.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpAuthRequestResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`UNAUTHENTICATED`), the user has to log in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-forge-skip": true
+      },
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Answer an MCP authorization request",
+        "description": "Approves or denies the access of the MCP client, a request can be answered once. Returns the URL of the client to send the browser to. Dashboard session only.",
+        "operationId": "auth.mcpRequests.answer",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpAuthDecisionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "The scopes are unknown or more than the requested ones.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpAuthDecisionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request belongs to another user.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpAuthDecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The request does not exist, has expired or was already answered.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpAuthDecisionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`UNAUTHENTICATED`), the user has to log in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-forge-skip": true
       }
     },
     "/v2/auth/logout": {
@@ -3817,7 +4005,8 @@
             }
           }
         },
-        "x-forge-require-confirmation": "This deletes all the stored configuration errors of the guild."
+        "x-forge-require-confirmation": "This deletes all the stored configuration errors of the guild.",
+        "x-forge-skip": true
       }
     },
     "/v2/discord/users/@me": {
@@ -3878,7 +4067,8 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
       }
     },
     "/v2/discord/guilds": {
@@ -4259,7 +4449,8 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
       }
     },
     "/v2/chargebee/portal-session": {
@@ -4321,7 +4512,8 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
       }
     },
     "/v2/auth/me": {
@@ -4382,7 +4574,8 @@
               }
             }
           }
-        }
+        },
+        "x-forge-skip": true
       }
     },
     "/v2/auth/grants": {
@@ -4586,7 +4779,8 @@
             }
           }
         },
-        "x-forge-require-confirmation": "This stops Astro from tracking the current temporary VCs of the guild."
+        "x-forge-require-confirmation": "This stops Astro from tracking the current temporary VCs of the guild.",
+        "x-forge-skip": true
       }
     },
     "/v2/guilds/{guildId}/media/{mediaId}": {
@@ -4684,7 +4878,8 @@
             }
           }
         },
-        "x-forge-require-confirmation": "This permanently deletes the uploaded image."
+        "x-forge-require-confirmation": "This permanently deletes the uploaded image.",
+        "x-forge-skip": true
       }
     },
     "/v2/auth/grants/{grantId}": {
@@ -4765,7 +4960,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Application error code identifying the failure. INVALID_REQUEST: malformed or invalid input. UNAUTHENTICATED: no valid session. UNAUTHORIZED: the user is not allowed to do this. NOT_FOUND: the target does not exist. PREMIUM_REQUIRED: the guild needs premium for this. TOO_MANY_REQUESTS: rate limited, see the Retry-After header. INSUFFICIENT_SCOPE: the access token lacks the guilds:read or guilds:write scope. IDEMPOTENCY_KEY_REUSED: the Idempotency-Key was used for a different request. IDEMPOTENCY_IN_PROGRESS: a request with the same Idempotency-Key is still running. BOT_NOT_IN_GUILD: Astro is not a member of the guild, the user has to invite it first. UNKNOWN and TRANSLATION: unexpected server failures.",
+            "description": "Application error code identifying the failure. UNKNOWN: unexpected server failure. INVALID_REQUEST: malformed or invalid input. UNAUTHENTICATED: no valid session. UNAUTHORIZED: the user is not allowed to do this. NOT_FOUND: the target does not exist. PREMIUM_REQUIRED: the guild needs premium for this. TOO_MANY_REQUESTS: rate limited, see the Retry-After header. INSUFFICIENT_SCOPE: the access token lacks the guilds:read or guilds:write scope. IDEMPOTENCY_IN_PROGRESS: a request with the same Idempotency-Key is still running. IDEMPOTENCY_KEY_REUSED: the Idempotency-Key was used for a different request. TRANSLATION: unexpected server failure. BOT_NOT_IN_GUILD: Astro is not a member of the guild, the user has to invite it first.",
             "enum": [
               "UNKNOWN",
               "INVALID_REQUEST",
@@ -5643,6 +5838,38 @@
           "quantity"
         ]
       },
+      "McpAuthDecisionBody": {
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Scopes to grant, a subset of the requested ones. All the requested ones if null",
+            "items": {
+              "type": "string",
+              "description": "Scopes to grant, a subset of the requested ones. All the requested ones if null"
+            }
+          }
+        },
+        "required": [
+          "approve"
+        ]
+      },
+      "McpAuthDecisionResponse": {
+        "properties": {
+          "redirect_url": {
+            "type": "string",
+            "description": "Where to send the browser to give the answer to the client"
+          }
+        },
+        "required": [
+          "redirect_url"
+        ]
+      },
       "JsonNode": {
         "properties": {
           "empty": {
@@ -5658,18 +5885,6 @@
             "type": "boolean"
           },
           "float": {
-            "type": "boolean"
-          },
-          "floating_point_number": {
-            "type": "boolean"
-          },
-          "value_node": {
-            "type": "boolean"
-          },
-          "container": {
-            "type": "boolean"
-          },
-          "missing_node": {
             "type": "boolean"
           },
           "node_type": {
@@ -5690,6 +5905,15 @@
             "type": "boolean"
           },
           "integral_number": {
+            "type": "boolean"
+          },
+          "missing_node": {
+            "type": "boolean"
+          },
+          "value_node": {
+            "type": "boolean"
+          },
+          "container": {
             "type": "boolean"
           },
           "pojo": {
@@ -5724,6 +5948,9 @@
             "type": "boolean"
           },
           "number": {
+            "type": "boolean"
+          },
+          "floating_point_number": {
             "type": "boolean"
           },
           "embedded_value": {
@@ -6035,6 +6262,33 @@
         "required": [
           "id",
           "username"
+        ]
+      },
+      "McpAuthRequestResponse": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "description": "URL of the client metadata document"
+          },
+          "client_name": {
+            "type": "string"
+          },
+          "client_host": {
+            "type": "string",
+            "description": "Host of the client metadata document, the domain the client belongs to"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "client_host",
+          "client_id",
+          "client_name",
+          "scopes"
         ]
       },
       "McpGrantResponse": {

@@ -7,6 +7,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.models.auth.AuthPrincipal
 import space.astro.api.central.models.responses.DiscordUserGuild
 import space.astro.api.central.services.DiscordUserGuildsPersistenceService
@@ -37,6 +38,7 @@ class DiscordController(
         return ResponseEntity.ok(user)
     }
 
+    @McpTool
     @Operation(
         operationId = "discord.guilds.list",
         summary = "Get user guilds",
@@ -56,6 +58,7 @@ class DiscordController(
         return ResponseEntity.ok(guilds)
     }
 
+    @McpTool
     @Operation(
         operationId = "discord.guilds.listChannels",
         summary = "Get guild channels",
@@ -71,6 +74,7 @@ class DiscordController(
         return ResponseEntity.ok(channels)
     }
 
+    @McpTool
     @Operation(
         operationId = "discord.guilds.listRoles",
         summary = "Get guild roles",

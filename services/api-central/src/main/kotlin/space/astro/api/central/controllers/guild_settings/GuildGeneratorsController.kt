@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.MergePatchHelper
 import space.astro.api.central.components.SupportsDryRun
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
@@ -31,6 +32,7 @@ class GuildGeneratorsController(
     private val premiumManager: PremiumManager,
     private val mergePatchHelper: MergePatchHelper,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.generators.create",
         summary = "Create generator",
@@ -102,7 +104,6 @@ class GuildGeneratorsController(
                 "Settings that need premium fail with 403 PREMIUM_REQUIRED only when they are newly set, " +
                 "values already stored are kept. Returns the updated guild settings. Idempotent. " +
                 "Prefer the PATCH endpoint, which changes only the fields you send.",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
     )
     @PostMapping(CentralApiEndpoint.GUILD_SETTINGS_GENERATOR)
     @CanManageGuildMiddleware
@@ -130,6 +131,7 @@ class GuildGeneratorsController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.generators.update",
         summary = "Update generator",
@@ -171,6 +173,7 @@ class GuildGeneratorsController(
         return ResponseEntity.ok(guildSettings)
     }
 
+    @McpTool
     @Operation(
         operationId = "guilds.generators.delete",
         summary = "Delete generator",

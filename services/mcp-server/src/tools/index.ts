@@ -2,19 +2,13 @@
 /* eslint-disable */
 
 import type { Tool } from "./_/tool.js";
-import { tools as authTools } from "./auth/tools.js";
-import { tools as billingTools } from "./billing/tools.js";
 import { tools as discord_constantsTools } from "./discord/constants/tools.js";
 import { tools as discord_guildsTools } from "./discord/guilds/tools.js";
-import { tools as discord_usersTools } from "./discord/users/tools.js";
 import { tools as guilds_connectionsTools } from "./guilds/connections/tools.js";
 import { tools as guilds_errorsTools } from "./guilds/errors/tools.js";
 import { tools as guilds_generatorsTools } from "./guilds/generators/tools.js";
 import { tools as guilds_interfacesTools } from "./guilds/interfaces/tools.js";
-import { tools as guilds_mediaTools } from "./guilds/media/tools.js";
-import { tools as guilds_premiumTools } from "./guilds/premium/tools.js";
 import { tools as guilds_settingsTools } from "./guilds/settings/tools.js";
-import { tools as guilds_setupTools } from "./guilds/setup/tools.js";
 import { tools as guilds_templatesTools } from "./guilds/templates/tools.js";
 import { tools as guilds_updatesChannelTools } from "./guilds/updatesChannel/tools.js";
 
@@ -33,19 +27,13 @@ export const api = {
  * Every tool, by group and then by name.
  */
 export const tools: readonly Tool[] = [
-  ...authTools,
-  ...billingTools,
   ...discord_constantsTools,
   ...discord_guildsTools,
-  ...discord_usersTools,
   ...guilds_connectionsTools,
   ...guilds_errorsTools,
   ...guilds_generatorsTools,
   ...guilds_interfacesTools,
-  ...guilds_mediaTools,
-  ...guilds_premiumTools,
   ...guilds_settingsTools,
-  ...guilds_setupTools,
   ...guilds_templatesTools,
   ...guilds_updatesChannelTools,
 ];

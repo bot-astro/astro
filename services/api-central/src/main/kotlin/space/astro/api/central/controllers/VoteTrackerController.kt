@@ -2,8 +2,6 @@ package space.astro.api.central.controllers
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
-import io.swagger.v3.oas.annotations.extensions.Extension
-import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
 import io.swagger.v3.oas.annotations.security.SecurityRequirements
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
@@ -41,7 +39,6 @@ class VoteTrackerController(
     @Operation(
         operationId = "webhooks.voteTracker.receiveEvent",
         tags = [OpenApiConfiguration.WEBHOOKS_TAG],
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "Vote Tracker forwarding webhook",
         description = "Called by Vote Tracker, authenticated with the HMAC signature of the body",
     )

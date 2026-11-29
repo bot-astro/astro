@@ -68,7 +68,6 @@ class MediaController(
 
     @Operation(
         operationId = "guilds.media.upload",
-        extensions = [Extension(properties = [ExtensionProperty(name = "x-forge-skip", value = "true", parseValue = true)])],
         summary = "Upload media",
         description =
             "Uploads an image (png, jpeg, gif or webp, max 5MB) as multipart form data: `meta` (JSON with the media type) " +

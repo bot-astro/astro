@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
 import space.astro.api.central.models.responses.ConfigurationErrorResponse
 import space.astro.shared.core.lang.L
@@ -26,6 +27,7 @@ class GuildErrorsController(
     private val configurationErrorRepository: ConfigurationErrorRepository,
     private val guildSettingsRepository: GuildSettingsRepository,
 ) {
+    @McpTool
     @Operation(
         operationId = "guilds.errors.list",
         summary = "Get guild errors",

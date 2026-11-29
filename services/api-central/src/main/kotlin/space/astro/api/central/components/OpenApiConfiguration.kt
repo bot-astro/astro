@@ -47,6 +47,9 @@ class OpenApiConfiguration(
         /** Set on the PATCH operations with the name of the schema they patch, see [schemasCustomizer] */
         const val MERGE_PATCH_EXTENSION = "x-merge-patch-of"
 
+        /** Tells forge (the MCP tools generator) to not generate a tool for the operation */
+        const val FORGE_SKIP_EXTENSION = "x-forge-skip"
+
         private val PARAMETER_DESCRIPTIONS =
             mapOf(
                 "guildId" to
@@ -306,11 +309,16 @@ class OpenApiConfiguration(
 
     /**
      * Describes the path parameters and adds the error responses that every endpoint can return,
-     * so that they don't have to be repeated on each operation
+     * so that they don't have to be repeated on each operation.
+     * Marks the endpoints without [McpTool] with `x-forge-skip`, so no MCP tool is generated for them.
      */
     @Bean
     fun operationCustomizer(): OperationCustomizer =
         OperationCustomizer { operation, handlerMethod ->
+            if (!handlerMethod.hasMethodAnnotation(McpTool::class.java)) {
+                operation.addExtension(FORGE_SKIP_EXTENSION, true)
+            }
+
             operation.parameters?.forEach { parameter ->
                 PARAMETER_DESCRIPTIONS[parameter.name]?.let { (description, example) ->
                     if (parameter.description == null) parameter.description = description

@@ -9,68 +9,6 @@ import { AErrorResponse } from "../../outputs.js";
  */
 export const tools: readonly Tool[] = [
   {
-    name: "guilds_errors_clear",
-    title: "Clear guild errors",
-    description: "Deletes all the stored configuration errors of the guild, for example after fixing them.\n\nConfirm with the user before calling this tool. This deletes all the stored configuration errors of the guild.\n\nDELETE /v2/guilds/{guildId}/errors",
-    inputSchema: {
-      type: "object",
-      properties: {
-        "path": {
-          "additionalProperties": false,
-          "properties": {
-            "guildId": {
-              "description": "Id of the Discord guild (server). The user must be allowed to manage it.",
-              "type": "string"
-            }
-          },
-          "required": [
-            "guildId"
-          ],
-          "type": "object"
-        }
-      },
-      required: [
-        "path"
-      ],
-      additionalProperties: false,
-    },
-    annotations: {
-      "destructiveHint": true,
-      "idempotentHint": true,
-      "openWorldHint": true,
-      "readOnlyHint": false,
-      "title": "Clear guild errors"
-    },
-    [OPERATION]: {
-      method: "DELETE",
-      path: "/v2/guilds/{guildId}/errors",
-      pathOf: encodePath`/v2/guilds/${"guildId"}/errors`,
-      responses: {
-        schemas: {
-          "204": null,
-          "401": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "403": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "404": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "429": {
-            "$ref": "#/$defs/AErrorResponse"
-          },
-          "500": {
-            "$ref": "#/$defs/AErrorResponse"
-          }
-        },
-        $defs: {
-          "AErrorResponse": AErrorResponse,
-        },
-      },
-    },
-  },
-  {
     name: "guilds_errors_list",
     title: "Get guild errors",
     description: "Lists the configuration errors Astro hit in the guild in the last 7 days (for example missing permissions when creating a temporary VC), newest data last. Each has a `description` in the language of the guild and a `guide` that explains how to fix it. Use it to find out why Astro is not working as expected.\n\nGET /v2/guilds/{guildId}/errors",
