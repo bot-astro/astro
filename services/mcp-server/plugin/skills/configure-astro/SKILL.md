@@ -29,6 +29,16 @@ A generator has about 40 settings, described one by one in the `guilds_generator
 
 When the user asks what they can configure, list these groups with one example each and offer to go into the ones they care about. Don't list every field, and don't list only the few that come to mind first.
 
+## Guides
+
+The tool schemas say what each field does. The guides on the website explain how the features behave and work together, and what needs premium (Ultimate). Read the one you need when you have to explain a feature or are unsure how settings interact, not before every call. Request them with the `Accept: text/markdown` header to get markdown instead of HTML.
+
+- https://astro-bot.space/guides/generator: name placeholders and why renames can be delayed, permission inheriting, target and moderator role, owner role, queue mode, fallback generator, waiting rooms, private chats
+- https://astro-bot.space/guides/interface: interface messages, buttons, images and custom emojis
+- https://astro-bot.space/guides/voice-role: voice role channels and actions
+- https://astro-bot.space/guides/template: templates and which generators they apply to
+- https://astro-bot.space/guides/basic: bot permissions, language, bot profile, Ultimate
+
 ## Workflow
 
 1. Find the server with `discord_guilds_list`. It returns every server the user is in: keep those with `can_manage: true`. Never guess a guild id. A `404 BOT_NOT_IN_GUILD` from `guilds_settings_get` means Astro isn't in that server yet, the user has to invite it.

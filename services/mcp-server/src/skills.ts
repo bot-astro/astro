@@ -26,6 +26,7 @@ export const instructions = [
   'Start with guilds_settings_get to learn the ids, change things with the update tools (partial updates, dryRun available) and ask before deleting.',
   'Give each write a new headers["idempotency-key"] (a UUID) and reuse it when retrying that call, so a retry never applies the change twice.',
   'Generators have about 40 settings (names, limits, placement, access, owner, renames, private chat, waiting room, queue): when the user asks what they can change, give them all the groups, the configure-astro guide lists them.',
+  'How each feature behaves is explained in the website guides, listed in https://astro-bot.space/llms.txt (request a guide with Accept: text/markdown).',
   'Guides with the full workflow are available as resources and prompts:',
   ...skills.map((skill) => `- ${uri(skill)}: ${skill.description}`),
 ].join('\n');
