@@ -290,15 +290,9 @@ class OAuthServerController(
         return isHttpLoopback && withoutPort(requestedUri) == withoutPort(registeredUri)
     }
 
-    private fun errorPage(message: String) =
-        htmlResponse(HttpStatus.BAD_REQUEST, "<h1>Authorization failed</h1><p>${HtmlUtils.htmlEscape(message)}</p>")
-
-    private fun htmlResponse(
-        status: HttpStatus,
-        body: String,
-    ): ResponseEntity<String> =
+    private fun errorPage(message: String): ResponseEntity<String> =
         ResponseEntity
-            .status(status)
+            .status(HttpStatus.BAD_REQUEST)
             .contentType(MediaType.TEXT_HTML)
             .cacheControl(CacheControl.noStore())
             .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
@@ -312,11 +306,11 @@ class OAuthServerController(
                   <title>Astro</title>
                   <style>
                     body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.5; }
-                    button { font-size: 1rem; padding: .5rem 1.25rem; margin-right: .5rem; }
                   </style>
                 </head>
                 <body>
-                $body
+                <h1>Authorization failed</h1>
+                <p>${HtmlUtils.htmlEscape(message)}</p>
                 </body>
                 </html>
                 """.trimIndent(),

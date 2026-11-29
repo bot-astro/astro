@@ -19,7 +19,7 @@ Tested end to end (again after the refactors) on a local stack (api-central, MCP
 Bugs found by that test and fixed in #68:
 
 - Loopback redirect URIs had to match exactly, Claude Code listens on a random port (RFC 8252 7.3: any port matches now).
-- The consent form failed with "Invalid CORS request": `Referrer-Policy: no-referrer` makes the browser send `Origin: null`, and behind the proxy the scheme Spring sees differs from the page's.
+- The consent form failed with "Invalid CORS request": `Referrer-Policy: no-referrer` makes the browser send `Origin: null`, and behind the proxy the scheme Spring sees differs from the page's. Obsolete since the consent page moved to the website.
 - Every property of every tool schema was required (springdoc loses Kotlin nullability), templates could not be created by an agent. Required and nullable now come from the Kotlin classes, template regions are documented.
 - After a disconnect the MCP server kept a token cached for up to 30 s and returned the 401 inside the tool result, the client did not sign in again.
 - The anonymous IP rate limit used Traefik's address, so all anonymous users shared one bucket. Requests go through Cloudflare (DNS records are `proxied`), the Hetzner load balancer (proxy protocol) and Traefik: api-central now uses Spring Boot's standard forwarded-header support with `CF-Connecting-IP`, and the ingress accepts only Cloudflare (infra#25).
