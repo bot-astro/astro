@@ -39,46 +39,23 @@ Owner: **[claude]** can be done from this session (code, PRs, `gh`, `curl`, chec
 
 ### Stage A: finish the code (before merging anything)
 
-A1. **[claude]** `GET /.well-known/openai-apps-challenge` on the MCP server: returns `OPENAI_APPS_CHALLENGE` as `text/plain`, 404 when the env var is empty. Add the env var (empty) to the mcp-server manifest in infra#25, so the token can be set during the OpenAI submission without a release. Test in `server.test.ts`.
-Done when: tests pass, pushed to #68 and infra#25.
-
-A2. **[claude]** Re-check the tools against the directory rules: every tool has `readOnlyHint`, `destructiveHint` and `openWorldHint` (true today for the 23 tools, keep it true after A1), read and write tools are separate, no catch-all tool, descriptions say "Astro" and not "Discord connector".
-Done when: nothing to fix, or the fixes are in #68.
-
-A3. **[claude]** Update the PR descriptions: astro-bot.space#53 still mentions `/ai-assistants`, #68 and infra#25 list the challenge endpoint.
-
-A4. **[you]** Decisions:
-- License of `bot-astro/astro-mcp` (`plugin/LICENSE` is MIT, the main repo is AGPL-3.0). MIT is the usual choice for a plugin that only holds config and skills.
-- Wording of the new website texts in astro-bot.space#53. Once confirmed, **[claude]** syncs the keys to the other languages.
-
-Done when: both answered, translations pushed to #53.
+- [x] A1. `GET /.well-known/openai-apps-challenge` on the MCP server: returns `OPENAI_APPS_CHALLENGE` as text, 404 when empty, tested in `server.test.ts`. The env var is in infra#25 (`envs/astro/env.yml`, empty), so the token can be set during the OpenAI submission without a release.
+- [x] A2. Tools checked against the directory rules: the 23 tools all declare `readOnlyHint`, `destructiveHint` and `openWorldHint`, read and write tools are separate, no catch-all tool, nothing presents it as a "Discord connector".
+- [x] A3. PR descriptions updated (#68 challenge endpoint and Infisical paths, infra#25 env var and TXT record, astro-bot.space#53 retitled for the AI agents guide and consent page).
+- [ ] A4. **[you]** Decisions:
+  - License of `bot-astro/astro-mcp` (`plugin/LICENSE` is MIT, the main repo is AGPL-3.0). MIT is the usual choice for a plugin that only holds config and skills.
+  - Wording of the new website texts in astro-bot.space#53. The translations are already in all locales, re-sync them if the wording changes.
 
 ### Stage B: accounts and secrets (in parallel with A)
 
-B1. **[you]** Infisical `prod`, before api-central deploys (`CA__PUBLIC_URL` has no default, api-central does not start without it):
-- `/` (api-central): `CA__PUBLIC_URL=https://api.astro-bot.space`, `CA__MCP_RESOURCE_URL=https://mcp.astro-bot.space/mcp`
-- `/mcp-server`: create the path, `SENTRY_DSN` of a new Sentry project `mcp-server` (**[claude]** can create the project and DSN with the Sentry MCP).
-
-B2. **[you]** MCP Registry key, TXT record and Semaphore secret `mcp-registry`:
-```sh
-openssl genpkey -algorithm Ed25519 -out mcp-key.pem
-# TXT record at the apex of astro-bot.space in Cloudflare
-echo "v=MCPv1; k=ed25519; p=$(openssl pkey -in mcp-key.pem -pubout -outform DER | tail -c 32 | base64)"
-# MCP_REGISTRY_KEY for the Semaphore secret mcp-registry, store it in Infisical too
-openssl pkey -in mcp-key.pem -noout -text | grep -A3 "priv:" | tail -n +2 | tr -d ' :\n'
-```
-**[claude]** checks the commands against the registry docs first (still in preview) and the TXT record afterwards with `dig TXT astro-bot.space`.
-
-B3. **[you]** Deploy key: `ssh-keygen -t ed25519 -f ~/.ssh/astro_mcp_deploy_key`, public key as a deploy key **with write access** on `bot-astro/astro-mcp`, private key as Semaphore secret `astro-mcp-deploy-key` (file `~/.ssh/astro_mcp_deploy_key`).
-
-B4. **[you]** Start the slow account steps now, they can take days:
-- OpenAI organization verification (individual or business), submissions only come from verified developers.
-- A paid Claude plan (Pro is enough).
-- Re-read Discord's Developer Policy on sending Discord data to AI services (OpenAI 3.5.a).
-
-B5. **[you]** Reviewer test account: a Discord account without 2FA that manages a test server with Astro and premium. **[claude]** fills the server with sample generators, templates and an interface through the MCP server once it is live (E2). Discord can ask to verify a login from a new location: give reviewers the account email too or be ready to approve it.
-
-Done when: secrets in Infisical and Semaphore, TXT record resolves, verification submitted.
+- [x] B1. Infisical `prod`: api-central `CA__PUBLIC_URL` and `CA__MCP_RESOURCE_URL` were already set; `/mcp-server` created with `SENTRY_DSN` of the new Sentry project `bot-astro/mcp-server`.
+- [x] B2. MCP Registry key (commands checked against the registry docs, the key is hex as `mcp-publisher login dns --private-key` expects). Private key: Semaphore secret `mcp-registry` (`MCP_REGISTRY_KEY`) and Infisical prod `/ci/MCP_REGISTRY_KEY`, not in `/mcp-server` since that folder is synced to the pods. The TXT record is `cloudflare_dns_record.mcp_registry` in infra#25, created by the `terraform apply` of C3 (check: `dig TXT astro-bot.space +short`). To rotate: new key, update the record, both secrets.
+- [x] B3. Deploy key with write access on `bot-astro/astro-mcp`, private key in Semaphore secret `astro-mcp-deploy-key` (`/home/semaphore/.ssh/astro_mcp_deploy_key`) and Infisical prod `/ci/ASTRO_MCP_DEPLOY_KEY`.
+- [ ] B4. **[you]** Start the slow account steps now, they can take days:
+  - OpenAI organization verification (individual or business), submissions only come from verified developers.
+  - A paid Claude plan (Pro is enough).
+  - Re-read Discord's Developer Policy on sending Discord data to AI services (OpenAI 3.5.a).
+- [ ] B5. **[you]** Reviewer test account: a Discord account without 2FA that manages a test server with Astro and premium. **[claude]** fills the server with sample generators, templates and an interface through the MCP server once it is live (E2). Discord can ask to verify a login from a new location: give reviewers the account email too or be ready to approve it.
 
 ### Stage C: deploy backend and infrastructure
 
@@ -86,8 +63,8 @@ C1. **[you]** Merge bot-astro/astro#68. **[claude]** watches CI: api-central bui
 
 C2. **[you]** GHCR: give the `docker-registry` pull secret access to the new `mcp-server` package (package settings, Manage access).
 
-C3. **[you]** Merge bot-astro/infra#25, then `terraform apply` in `terraform/cloudflare` (`mcp` record). ArgoCD creates `mcp-server-astro` on `latest`; it stays unready until api-central serves the new metadata, that is expected. The Cloudflare-only api-central ingress goes live here, before api-central trusts `CF-Connecting-IP`.
-**[claude]** checks: `dig mcp.astro-bot.space`, the existing site and API still answer through Cloudflare.
+C3. **[you]** Merge bot-astro/infra#25, then `terraform apply` in `terraform/cloudflare` (`mcp` record and the registry TXT record). ArgoCD creates `mcp-server-astro` on `latest`; it stays unready until api-central serves the new metadata, that is expected. The Cloudflare-only api-central ingress goes live here, before api-central trusts `CF-Connecting-IP`.
+**[claude]** checks: `dig mcp.astro-bot.space`, `dig TXT astro-bot.space`, the existing site and API still answer through Cloudflare.
 
 C4. **[you]** Promote **Deploy api-central to production**.
 **[claude]** checks: `curl https://api.astro-bot.space/.well-known/oauth-authorization-server` returns the metadata, the dashboard login still works, no new errors in Sentry.
@@ -230,7 +207,7 @@ Website (`astro-bot.space` repo):
 
 - [x] `mcp-server` Deployment in `astro`: 2 replicas, `cpu: 50m`, `memory: 192Mi` request and limit, `NODE_OPTIONS=--max-old-space-size=128`, probes on the management port, `topologySpreadConstraints` across the two cpx52 nodes. The cluster has the room (about 8 GiB of free memory requests per worker), check the real memory after launch.
 - [x] Service, Ingress at `mcp.<domain>` with cert-manager, no rate limiting at the ingress (api-central does it per user).
-- [ ] Infisical (`prod`), synced by the operator (the other MCP server variables are inline in the manifests):
+- [x] Infisical (`prod`), synced by the operator (the other MCP server variables are inline in the manifests):
   - mcp-server (`/mcp-server`, optional): `SENTRY_DSN`
   - api-central: `CA__PUBLIC_URL`, `CA__MCP_RESOURCE_URL=https://mcp.<domain>/mcp`
 - [x] Cloudflare DNS record for `mcp.<domain>`.
