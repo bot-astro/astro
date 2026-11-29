@@ -73,7 +73,9 @@ class McpOAuthService(
         id: String,
         userId: String,
     ) {
-        val request = getAuthRequest(id) ?: return
+        // a request stays bound to the first user who logged in, otherwise a victim opening the login link of an
+        // attacker could switch it to their account while the attacker answers the consent
+        val request = getAuthRequest(id)?.takeIf { it.userId == null } ?: return
         redis.opsForValue().set(
             RedisKey.MCP_AUTH_REQUEST(id),
             jsonMapper.writeValueAsString(request.copy(userId = userId)),
@@ -84,15 +86,16 @@ class McpOAuthService(
     /**
      * Ends an authorization request, a request can be approved or denied only once
      *
+     * @param userId the user answering the consent, the request must be bound to them
      * @param grantedScopes the scopes the user accepted, a subset of the requested ones
-     * @return the code to give to the client, or null if the request is not valid or the user is not logged in
+     * @return the code to give to the client, or null if the request is not valid or belongs to another user
      */
     fun approveAuthRequest(
         id: String,
+        userId: String,
         grantedScopes: List<String>,
     ): Pair<McpAuthRequest, String>? {
-        val request = consumeAuthRequest(id) ?: return null
-        val userId = request.userId ?: return null
+        val request = consumeAuthRequest(id, userId) ?: return null
 
         val code = randomString()
         redis.opsForValue().set(
@@ -113,7 +116,10 @@ class McpOAuthService(
         return Pair(request, code)
     }
 
-    fun denyAuthRequest(id: String): McpAuthRequest? = consumeAuthRequest(id)
+    fun denyAuthRequest(
+        id: String,
+        userId: String,
+    ): McpAuthRequest? = consumeAuthRequest(id, userId)
 
     /**
      * @param resource the `resource` of the token request, if the client sent it
@@ -308,8 +314,16 @@ class McpOAuthService(
         return McpTokenPair(accessToken, refreshToken, ACCESS_TOKEN_TTL, scopes)
     }
 
-    private fun consumeAuthRequest(id: String): McpAuthRequest? =
-        redis.opsForValue().getAndDelete(RedisKey.MCP_AUTH_REQUEST(id))?.let { jsonMapper.readValue(it) }
+    // checked on the consumed copy, the user could have changed since the consent page read the request
+    private fun consumeAuthRequest(
+        id: String,
+        userId: String,
+    ): McpAuthRequest? =
+        redis
+            .opsForValue()
+            .getAndDelete(RedisKey.MCP_AUTH_REQUEST(id))
+            ?.let { jsonMapper.readValue<McpAuthRequest>(it) }
+            ?.takeIf { it.userId == userId }
 
     private fun randomString(): String {
         val bytes = ByteArray(32)

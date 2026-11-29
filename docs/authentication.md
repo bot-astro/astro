@@ -76,8 +76,10 @@ sequenceDiagram
 
 The API accepts the Bearer token like the session cookie and acts with the
 user's stored Discord token, so guild permissions are the same as in the
-dashboard. Tokens have scopes: `guilds:read` for `GET` and `HEAD`,
-`guilds:write` for everything else, the dashboard session has both.
+dashboard. Tokens only reach the endpoints marked `@McpTool` (the MCP tools)
+and the OAuth endpoints, anything else is 403. They have scopes: `guilds:read`
+for `GET` and `HEAD`, `guilds:write` for everything else, the dashboard session
+has both and reaches every endpoint.
 
 Users see and disconnect their clients from the Connected apps page of the
 dashboard. [mcp-server.md](mcp-server.md#authentication) has the details.

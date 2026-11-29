@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
 import space.astro.api.central.components.McpTool
+import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
 import space.astro.api.central.models.auth.AuthPrincipal
 import space.astro.api.central.models.responses.DiscordUserGuild
 import space.astro.api.central.services.DiscordUserGuildsPersistenceService
@@ -67,6 +68,7 @@ class DiscordController(
                 "Use it to find the channel and category ids that other endpoints need.",
     )
     @GetMapping(CentralApiEndpoint.DISCORD_GUILD_CHANNELS)
+    @CanManageGuildMiddleware
     fun getGuildChannels(
         @PathVariable guildId: String,
     ): ResponseEntity<List<DiscordGuildChannelBotApiResponse>> {
@@ -81,6 +83,7 @@ class DiscordController(
         description = "Lists the roles of a guild. Use it to find the role ids that other endpoints need, for example for voice roles.",
     )
     @GetMapping(CentralApiEndpoint.DISCORD_GUILD_ROLES)
+    @CanManageGuildMiddleware
     fun getGuildRoles(
         @PathVariable guildId: String,
     ): ResponseEntity<List<DiscordGuildRoleBotApiResponse>> {

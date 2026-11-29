@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.util.HtmlUtils
 import org.springframework.web.util.UriComponentsBuilder
+import org.springframework.web.util.UriUtils
 import space.astro.api.central.models.auth.AuthPrincipal
 import space.astro.api.central.models.auth.AuthScope
 import space.astro.api.central.models.mcp.McpAuthRequest
@@ -20,6 +21,7 @@ import space.astro.shared.core.properties.FrontendProperties
 import space.astro.shared.core.properties.api_central.CentralApiProperties
 import space.astro.shared.core.utils.api.CentralApiEndpoint
 import java.net.URI
+import java.nio.charset.StandardCharsets
 import java.time.Instant
 
 private const val MIN_CODE_VERIFIER_LENGTH = 43
@@ -255,15 +257,16 @@ class OAuthServerController(
         state: String?,
         vararg params: Pair<String, String>,
     ): ResponseEntity<String> {
+        // the registered redirect URI is already encoded, and the added values are encoded fully, encode() would keep
+        // a + in the state that the client then reads as a space
         val uri =
             UriComponentsBuilder
                 .fromUriString(redirectUri)
                 .also { builder ->
-                    params.forEach { (key, value) -> builder.queryParam(key, value) }
-                    if (state != null) builder.queryParam("state", state)
-                    builder.queryParam("iss", issuer)
-                }.build()
-                .encode()
+                    params.forEach { (key, value) -> builder.queryParam(key, UriUtils.encode(value, StandardCharsets.UTF_8)) }
+                    if (state != null) builder.queryParam("state", UriUtils.encode(state, StandardCharsets.UTF_8))
+                    builder.queryParam("iss", UriUtils.encode(issuer, StandardCharsets.UTF_8))
+                }.build(true)
                 .toUri()
 
         return ResponseEntity

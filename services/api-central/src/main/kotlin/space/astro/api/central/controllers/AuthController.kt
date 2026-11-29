@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.util.UriComponentsBuilder
+import org.springframework.web.util.UriUtils
 import space.astro.api.central.models.auth.AuthPrincipal
 import space.astro.api.central.models.auth.AuthScope
 import space.astro.api.central.models.mcp.McpAuthRequest
@@ -38,6 +39,7 @@ import space.astro.shared.core.properties.api_central.CentralApiProperties
 import space.astro.shared.core.repositories.mongo.UserRepository
 import space.astro.shared.core.utils.api.CentralApiEndpoint
 import java.net.URI
+import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -275,10 +277,8 @@ class AuthController(
     @GetMapping(CentralApiEndpoint.AUTH_GRANTS)
     fun listGrants(
         @AuthenticationPrincipal authPrincipal: AuthPrincipal,
-    ): ResponseEntity<List<McpGrantResponse>> {
-        requireDashboardSession(authPrincipal)
-
-        return ResponseEntity.ok(
+    ): ResponseEntity<List<McpGrantResponse>> =
+        ResponseEntity.ok(
             mcpOAuthService.listGrants(authPrincipal.userId).map { (grant, lastUsedAt) ->
                 McpGrantResponse(
                     id = grant.grantId,
@@ -290,7 +290,6 @@ class AuthController(
                 )
             },
         )
-    }
 
     @Operation(
         operationId = "auth.grants.delete",
@@ -306,8 +305,6 @@ class AuthController(
         @PathVariable grantId: String,
         @AuthenticationPrincipal authPrincipal: AuthPrincipal,
     ): ResponseEntity<Void> {
-        requireDashboardSession(authPrincipal)
-
         if (!mcpOAuthService.revokeUserGrant(authPrincipal.userId, grantId)) {
             throw ANotFoundException("Grant not found")
         }
@@ -373,22 +370,23 @@ class AuthController(
                             ?: throw ABadRequestException("Grant only some of the requested scopes", param = "scopes")
                     }
                 val (_, code) =
-                    mcpOAuthService.approveAuthRequest(requestId, scopes)
+                    mcpOAuthService.approveAuthRequest(requestId, authPrincipal.userId, scopes)
                         ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
                 "code" to code
             } else {
-                mcpOAuthService.denyAuthRequest(requestId) ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
+                mcpOAuthService.denyAuthRequest(requestId, authPrincipal.userId) ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
                 "error" to "access_denied"
             }
 
+        // the registered redirect URI is already encoded, and the added values are encoded fully, encode() would keep
+        // a + in the state that the client then reads as a space
         val redirectUrl =
             UriComponentsBuilder
                 .fromUriString(request.redirectUri)
-                .queryParam(params.first, params.second)
-                .also { if (request.state != null) it.queryParam("state", request.state) }
-                .queryParam("iss", centralApiProperties.publicUrl.trimEnd('/'))
-                .build()
-                .encode()
+                .queryParam(params.first, UriUtils.encode(params.second, StandardCharsets.UTF_8))
+                .also { if (request.state != null) it.queryParam("state", UriUtils.encode(request.state, StandardCharsets.UTF_8)) }
+                .queryParam("iss", UriUtils.encode(centralApiProperties.publicUrl.trimEnd('/'), StandardCharsets.UTF_8))
+                .build(true)
                 .toUriString()
 
         return ResponseEntity.ok(McpAuthDecisionResponse(redirectUrl))
@@ -400,19 +398,10 @@ class AuthController(
         requestId: String,
         authPrincipal: AuthPrincipal,
     ): McpAuthRequest {
-        requireDashboardSession(authPrincipal)
-
         val request = mcpOAuthService.getAuthRequest(requestId) ?: throw ANotFoundException(MCP_REQUEST_NOT_FOUND_MESSAGE)
         if (request.userId != authPrincipal.userId) {
             throw AUnauthorizedException("This authorization request was started for another account, start again from your MCP client")
         }
         return request
-    }
-
-    // an MCP client must not be able to see or revoke the other apps of the user
-    private fun requireDashboardSession(authPrincipal: AuthPrincipal) {
-        if (authPrincipal.mcpGrantId != null) {
-            throw AUnauthorizedException("Only available with the dashboard session")
-        }
     }
 }
