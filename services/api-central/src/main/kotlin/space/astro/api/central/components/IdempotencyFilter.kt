@@ -158,6 +158,12 @@ class IdempotencyFilter(
             return object : ServletInputStream() {
                 override fun read(): Int = stream.read()
 
+                override fun read(
+                    b: ByteArray,
+                    off: Int,
+                    len: Int,
+                ): Int = stream.read(b, off, len)
+
                 override fun isFinished(): Boolean = stream.available() == 0
 
                 override fun isReady(): Boolean = true
