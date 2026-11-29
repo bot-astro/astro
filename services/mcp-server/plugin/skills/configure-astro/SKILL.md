@@ -13,6 +13,22 @@ Astro creates temporary voice channels and gives roles for voice channels. These
 - **Template**: saved channel settings members can re-apply.
 - **Settings and profile**: bot language, and the nickname, bio, avatar and banner Astro shows in the server.
 
+## What a generator can change
+
+A generator has about 40 settings, described one by one in the `guilds_generators_update` schema. They fall into these groups:
+
+- **Names**: name of the VCs, and the names they take when locked or hidden, with placeholders (owner, activity, VC number like `#{n}`)
+- **Size and audio**: user limit and bitrate of the VCs, and the range owners can set with /limit and /bitrate
+- **Placement**: category of the VCs, position next to the generator, a fallback generator for when the category is full
+- **Access**: initial state (locked or hidden), the role locking applies to, a moderator role that bypasses it, where permissions are copied from
+- **Owner**: permissions the owner gets, a role given to the owner while they own the VC
+- **Automatic renames**: when Astro keeps a VC name up to date (state, owner or activity changes, or after the owner renamed it)
+- **Private chat**: a text chat for each VC, its category, topic, slowmode, permissions, and a welcome message or interface posted in it
+- **Waiting room**: a VC where members wait to be let in, its name, category, position, limit and bitrate
+- **Queue mode**: fill existing VCs that have room before creating new ones
+
+When the user asks what they can configure, list these groups with one example each and offer to go into the ones they care about. Don't list every field, and don't list only the few that come to mind first.
+
 ## Workflow
 
 1. Find the server with `discord_guilds_list`. It returns every server the user is in: keep those with `can_manage: true`. Never guess a guild id. A `404 BOT_NOT_IN_GUILD` from `guilds_settings_get` means Astro isn't in that server yet, the user has to invite it.

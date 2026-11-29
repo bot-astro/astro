@@ -272,6 +272,15 @@ class OpenApiConfiguration(
             schemas["GuildSettingsUpdateBody"]?.properties?.get("locale")?.description =
                 "Language of the bot in the guild, one of: " + L.locales.joinToString { "`${it.toLanguageTag()}`" } + "."
 
+            // fails the spec generation when a property is renamed, instead of silently losing its description
+            GENERATOR_SETTINGS_DESCRIPTIONS.forEach { (schemaName, descriptions) ->
+                val properties = schemas[schemaName]?.properties ?: error("Schema $schemaName not found")
+                descriptions.forEach { (property, description) ->
+                    val schema = properties[property] ?: error("Property $schemaName.$property not found")
+                    schema.description = description
+                }
+            }
+
             openApi.paths?.values?.flatMap { it.readOperations() }?.forEach { operation ->
                 val patchedSchema = operation.extensions?.remove(MERGE_PATCH_EXTENSION) as? String ?: return@forEach
                 val patchSchemaName = createPatchSchema(schemas, patchedSchema)
