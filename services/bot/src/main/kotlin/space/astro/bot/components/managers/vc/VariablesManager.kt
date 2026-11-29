@@ -2,6 +2,7 @@ package space.astro.bot.components.managers.vc
 
 import net.dv8tion.jda.api.entities.Activity
 import net.dv8tion.jda.api.entities.Member
+import net.dv8tion.jda.api.entities.channel.attribute.IVoiceStatusChannel
 import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel
 import net.dv8tion.jda.api.entities.emoji.Emoji
 import space.astro.shared.core.lang.L
@@ -163,6 +164,17 @@ object VariablesManager {
 
         return (if (message.length < 2) message + "-".repeat(2) else message).take(2000)
     }
+
+    fun computeVcStatus(
+        template: String,
+        locale: Locale,
+        owner: Member,
+        temporaryVC: VoiceChannel,
+    ): String =
+        parseOwner(template, owner)
+            .let { parseActivity(it, owner) }
+            .let { parseVc(it, temporaryVC, locale) }
+            .take(IVoiceStatusChannel.MAX_STATUS_LENGTH)
 
     fun computeVcNameForExisting(
         template: String,

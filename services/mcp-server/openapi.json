@@ -5294,7 +5294,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Highest user limit owners can set, 0 to 99. Null for 99."
+            "description": "Highest user limit owners can set. Null for no restriction."
           },
           "min_user_limit": {
             "type": [
@@ -5302,7 +5302,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Lowest user limit owners can set, 0 to 99. Null for 0."
+            "description": "Lowest user limit owners can set. Null for no restriction."
           },
           "max_bitrate": {
             "type": [
@@ -5310,7 +5310,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Highest bitrate owners can set in bps, 8000 to 384000. Null for the guild maximum."
+            "description": "Highest bitrate owners can set, in bps. Null for no restriction."
           },
           "min_bitrate": {
             "type": [
@@ -5318,7 +5318,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Lowest bitrate owners can set in bps, 8000 to 384000. Null for 8000."
+            "description": "Lowest bitrate owners can set, in bps. Null for no restriction."
           }
         }
       },
@@ -5429,43 +5429,43 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Id of the generator voice channel. Members who join it get a new temporary VC, created as a copy of it."
+            "description": "Id of the generator voice channel. Members who join it get their own temporary VC."
           },
           "fallback_id": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Id of another generator, in a different category, where members are moved when the `category` of this one is full (50 channels). Null for none. Premium."
+            "description": "Id of another generator, in a different category, where members are sent when `category` is full. Only used when `category` is set. Premium."
           },
           "queue_mode": {
             "type": "boolean",
-            "description": "When true, members who join are moved into an existing temporary VC of this generator that has room and that they can join, a new VC is created only when none has room."
+            "description": "When true, members who join are put into an existing temporary VC of this generator with free room, if there is one."
           },
           "default_name": {
             "type": "string",
-            "description": "Name of the temporary VCs (2 to 500 characters, cut to 100). Placeholders, case insensitive: owner `{nickname}` `{username}` `{mention}` `{id}`; VC `{vc_bitrate}` (kbps) `{vc_userlimit}` `{vc_users}`, and `{vc_name}` `{vc_id}` `{vc_mention}` only on renames; premium: activity of the owner `{activity_name}` `{activity_emoji}` `{activity_type}` `{activity_link}` `{activity_start_time}` `{activity_end_time}`, and the number of the VC `{n}` `{nato}` (Alpha, Bravo...) `{roman}`, which also keep the VCs sorted by number."
+            "description": "Name of the temporary VCs. Supports placeholders: owner (`{nickname}`, `{username}`), VC (`{vc_users}`, `{vc_userlimit}`, `{vc_bitrate}`), and with premium the owner\u0027s activity (`{activity_name}`...) and the VC number (`{n}`, `{nato}`, `{roman}`). Placeholders are filled in when the name is set, they don\u0027t update live."
           },
           "default_locked_name": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Name the VC takes when it is locked, same placeholders as `default_name`. Null to keep the name when locking."
+            "description": "Name the VC takes when it is locked, same placeholders as `default_name`. Null keeps the name."
           },
           "default_hidden_name": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Name the VC takes when it is hidden, same placeholders as `default_name`. Null to keep the name when hiding."
+            "description": "Name the VC takes when it is hidden, same placeholders as `default_name`. Null keeps the name."
           },
           "default_status": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Not used by the bot at the moment, setting it has no effect."
+            "description": "Voice channel status set on the temporary VCs when they are created, with the owner, activity and VC placeholders of `default_name`. Null for none."
           },
           "user_limit": {
             "type": [
@@ -5481,7 +5481,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Bitrate of the temporary VCs in bps, capped to what the guild allows. Null or 0 for 64000."
+            "description": "Bitrate of the temporary VCs in bps. Null for the Discord default."
           },
           "category": {
             "type": [
@@ -5492,7 +5492,7 @@
           },
           "permissions_inherited": {
             "type": "string",
-            "description": "Where the permission overrides of the temporary VCs come from: GENERATOR copies those of the generator channel, CATEGORY syncs with the category, NONE starts without overrides.",
+            "description": "Where the temporary VCs get their permissions from: GENERATOR (copied from the generator channel), CATEGORY (synced with `category`, or copied from the generator when it is null) or NONE (no overrides).",
             "enum": [
               "GENERATOR",
               "CATEGORY",
@@ -5504,14 +5504,14 @@
               "string",
               "null"
             ],
-            "description": "Id of the role that locking and hiding apply to (they deny it connect or view). Null for @everyone."
+            "description": "Id of the role that locking and hiding a VC apply to. Null for @everyone."
           },
           "permissions_immune_role": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Id of a moderator role: it can always see, join and speak in the temporary VCs and their private chats, and owners can\u0027t ban or kick its members. Null for none."
+            "description": "Id of a moderator role that can always see and join the temporary VCs, can\u0027t be banned from them and can claim them. Null for none."
           },
           "owner_permissions": {
             "type": [
@@ -5526,11 +5526,11 @@
               "string",
               "null"
             ],
-            "description": "Id of a role given to the owner of a temporary VC while they own it, it moves to the new owner when the ownership changes. Null for none. Premium."
+            "description": "Id of a role given to the owner of a temporary VC for as long as they own it. Premium."
           },
           "initial_state": {
             "type": "string",
-            "description": "State of new temporary VCs, applied to `permissions_target_role`: UNLOCKED, LOCKED (can\u0027t join), HIDDEN (can\u0027t see) or UNHIDDEN. LOCKED and HIDDEN use `default_locked_name` or `default_hidden_name`.",
+            "description": "State of new temporary VCs: UNLOCKED, LOCKED (others can\u0027t join), HIDDEN (others can\u0027t see it) or UNHIDDEN.",
             "enum": [
               "UNLOCKED",
               "LOCKED",
@@ -5540,7 +5540,7 @@
           },
           "initial_position": {
             "type": "string",
-            "description": "Where new temporary VCs are placed: BEFORE (above the generator), AFTER (below it) or BOTTOM (end of the category). Ignored when `category` is not the category of the generator.",
+            "description": "Where new temporary VCs are placed: BEFORE or AFTER the generator, or BOTTOM of the category. BEFORE and AFTER only apply when `category` is set to the category of the generator.",
             "enum": [
               "BEFORE",
               "AFTER",
@@ -5549,19 +5549,19 @@
           },
           "rename_conditions": {
             "$ref": "#/components/schemas/RenameConditions",
-            "description": "When Astro renames a temporary VC automatically to keep its name up to date. Renames are limited by Discord to 2 every 10 minutes per channel."
+            "description": "When Astro renames temporary VCs automatically to keep their name up to date."
           },
           "commands_settings": {
             "$ref": "#/components/schemas/CommandsSettings",
-            "description": "Limits of what owners can set with the /limit and /bitrate commands."
+            "description": "Limits on what owners can set with the /limit and /bitrate commands."
           },
           "auto_chat": {
             "type": "boolean",
-            "description": "When true, every temporary VC gets its own private text chat, visible only to the members in the VC. Owners can still create one with /chat when false. Premium."
+            "description": "When true, every temporary VC gets a private text chat for the members in it. Without it, owners can still create one with /chat. Premium."
           },
           "auto_waiting": {
             "type": "boolean",
-            "description": "When true, every temporary VC gets a waiting room VC, where members wait to be moved in by the owner. Owners can still create one with /waiting-room create when false. Premium."
+            "description": "When true, every temporary VC gets a waiting room, a VC where members wait for the owner to let them in. Without it, owners can still create one with /waiting-room. Premium."
           },
           "chat_category": {
             "type": [
@@ -5575,7 +5575,7 @@
               "string",
               "null"
             ],
-            "description": "Topic of the private chats, plain text without placeholders. Null for none."
+            "description": "Topic of the private chats. Null for none."
           },
           "chat_nsfw": {
             "type": "boolean",
@@ -5591,7 +5591,7 @@
           },
           "chat_permissions_inherited": {
             "type": "string",
-            "description": "Where the permissions of the private chats come from: GENERATOR copies those of the generator channel, CATEGORY syncs with `chat_category`, NONE hides it from @everyone. Members in the VC can always see it.",
+            "description": "Where the private chats get their permissions from: GENERATOR, CATEGORY (their category) or NONE (hidden from everyone). Members in the VC can always see the chat. CATEGORY needs `chat_category`.",
             "enum": [
               "GENERATOR",
               "CATEGORY",
@@ -5600,14 +5600,14 @@
           },
           "default_chat_name": {
             "type": "string",
-            "description": "Name of the private chats (2 to 500 characters), same placeholders as `default_name` except `{n}` `{nato}` `{roman}`."
+            "description": "Name of the private chats, with the owner, activity and VC placeholders of `default_name`, plus `{vc_name}`."
           },
           "default_chat_text": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Message Astro sends when a temporary VC is created, in its private chat or else in the text chat of the VC. Same placeholders as `default_chat_name`. Ignored when `chat_interface` is set. Null for none. Premium."
+            "description": "Message Astro sends when a temporary VC is created, in its private chat or else in the VC text chat. Supports the owner, activity and VC placeholders of `default_name`. Null for none. Premium."
           },
           "default_chat_text_embed": {
             "type": "boolean",
@@ -5619,7 +5619,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Index in the guild `interfaces` of an interface Astro posts when a temporary VC is created, in its private chat or else in the text chat of the VC, instead of `default_chat_text`. Null for none. Premium."
+            "description": "Index in the guild `interfaces` of an interface to post when a temporary VC is created, sent instead of `default_chat_text`. Null for none. Premium."
           },
           "waiting_category": {
             "type": [
@@ -5630,7 +5630,7 @@
           },
           "waiting_permissions_inherited": {
             "type": "string",
-            "description": "Where the permissions of the waiting rooms come from: GENERATOR copies those of the generator channel, CATEGORY syncs with `waiting_category`, NONE has no overrides so everyone can join.",
+            "description": "Where the waiting rooms get their permissions from: GENERATOR, CATEGORY (their category) or NONE (anyone can join). CATEGORY needs `waiting_category`.",
             "enum": [
               "GENERATOR",
               "CATEGORY",
@@ -5639,7 +5639,7 @@
           },
           "default_waiting_name": {
             "type": "string",
-            "description": "Name of the waiting rooms (2 to 500 characters), same placeholders as `default_name`."
+            "description": "Name of the waiting rooms, same placeholders as `default_name` plus `{vc_name}`. The VC number placeholders only work when `default_name` uses them too."
           },
           "waiting_bitrate": {
             "type": [
@@ -5647,11 +5647,11 @@
               "null"
             ],
             "format": "int32",
-            "description": "Bitrate of the waiting rooms in bps. Null or 0 for 64000."
+            "description": "Bitrate of the waiting rooms in bps. Null for the Discord default."
           },
           "waiting_position": {
             "type": "string",
-            "description": "Where waiting rooms are placed: BEFORE (above their VC), AFTER (below it) or BOTTOM (end of the category).",
+            "description": "Where waiting rooms are placed: BEFORE or AFTER their VC, or BOTTOM of the category.",
             "enum": [
               "BEFORE",
               "AFTER",
@@ -5668,7 +5668,7 @@
           },
           "owner_permission_ids": {
             "type": "array",
-            "description": "Discord permissions the owner gets on their temporary VC, as JDA Permission names like `VOICE_MOVE_OTHERS` or `MANAGE_CHANNEL`. Invalid names are dropped. Empty for the default: VOICE_MOVE_OTHERS, VOICE_CONNECT, VIEW_CHANNEL.",
+            "description": "Discord permissions the owner gets on their temporary VC, as permission names like `VOICE_MOVE_OTHERS`. Empty for the default ones.",
             "items": {
               "type": "string"
             }
@@ -5857,19 +5857,19 @@
         "properties": {
           "state_change": {
             "type": "boolean",
-            "description": "Rename on lock, hide, unlock and unhide (with `default_locked_name` or `default_hidden_name`), and on claim and transfer."
+            "description": "Rename when the VC is locked, hidden, unlocked or unhidden, and on /transfer and /claim."
           },
           "owner_change": {
             "type": "boolean",
-            "description": "Rename the VC, its chat and waiting room when the owner changes."
+            "description": "Rename when the owner leaves and the VC passes to someone else."
           },
           "renamed": {
             "type": "boolean",
-            "description": "When false, a VC its owner renamed is not renamed automatically again until the owner changes."
+            "description": "Keep renaming a VC automatically after its owner renamed it by hand."
           },
           "activity_change": {
             "type": "boolean",
-            "description": "Rename when the activity of the owner changes, for the `{activity_*}` placeholders. Premium."
+            "description": "Rename when the activity of the owner changes, for the activity placeholders. Premium."
           }
         }
       },
@@ -6196,31 +6196,10 @@
       },
       "JsonNode": {
         "properties": {
-          "empty": {
-            "type": "boolean"
-          },
-          "array": {
-            "type": "boolean"
-          },
-          "null": {
-            "type": "boolean"
-          },
-          "object": {
-            "type": "boolean"
-          },
-          "float": {
-            "type": "boolean"
-          },
-          "floating_point_number": {
-            "type": "boolean"
-          },
-          "value_node": {
-            "type": "boolean"
-          },
-          "container": {
-            "type": "boolean"
-          },
           "missing_node": {
+            "type": "boolean"
+          },
+          "number": {
             "type": "boolean"
           },
           "node_type": {
@@ -6241,6 +6220,12 @@
             "type": "boolean"
           },
           "integral_number": {
+            "type": "boolean"
+          },
+          "value_node": {
+            "type": "boolean"
+          },
+          "container": {
             "type": "boolean"
           },
           "pojo": {
@@ -6274,7 +6259,22 @@
           "binary": {
             "type": "boolean"
           },
-          "number": {
+          "floating_point_number": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          },
+          "array": {
+            "type": "boolean"
+          },
+          "null": {
+            "type": "boolean"
+          },
+          "object": {
+            "type": "boolean"
+          },
+          "float": {
             "type": "boolean"
           },
           "embedded_value": {
@@ -6845,43 +6845,43 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Id of the generator voice channel. Members who join it get a new temporary VC, created as a copy of it."
+            "description": "Id of the generator voice channel. Members who join it get their own temporary VC."
           },
           "fallback_id": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Id of another generator, in a different category, where members are moved when the `category` of this one is full (50 channels). Null for none. Premium."
+            "description": "Id of another generator, in a different category, where members are sent when `category` is full. Only used when `category` is set. Premium."
           },
           "queue_mode": {
             "type": "boolean",
-            "description": "When true, members who join are moved into an existing temporary VC of this generator that has room and that they can join, a new VC is created only when none has room."
+            "description": "When true, members who join are put into an existing temporary VC of this generator with free room, if there is one."
           },
           "default_name": {
             "type": "string",
-            "description": "Name of the temporary VCs (2 to 500 characters, cut to 100). Placeholders, case insensitive: owner `{nickname}` `{username}` `{mention}` `{id}`; VC `{vc_bitrate}` (kbps) `{vc_userlimit}` `{vc_users}`, and `{vc_name}` `{vc_id}` `{vc_mention}` only on renames; premium: activity of the owner `{activity_name}` `{activity_emoji}` `{activity_type}` `{activity_link}` `{activity_start_time}` `{activity_end_time}`, and the number of the VC `{n}` `{nato}` (Alpha, Bravo...) `{roman}`, which also keep the VCs sorted by number."
+            "description": "Name of the temporary VCs. Supports placeholders: owner (`{nickname}`, `{username}`), VC (`{vc_users}`, `{vc_userlimit}`, `{vc_bitrate}`), and with premium the owner\u0027s activity (`{activity_name}`...) and the VC number (`{n}`, `{nato}`, `{roman}`). Placeholders are filled in when the name is set, they don\u0027t update live."
           },
           "default_locked_name": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Name the VC takes when it is locked, same placeholders as `default_name`. Null to keep the name when locking."
+            "description": "Name the VC takes when it is locked, same placeholders as `default_name`. Null keeps the name."
           },
           "default_hidden_name": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Name the VC takes when it is hidden, same placeholders as `default_name`. Null to keep the name when hiding."
+            "description": "Name the VC takes when it is hidden, same placeholders as `default_name`. Null keeps the name."
           },
           "default_status": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Not used by the bot at the moment, setting it has no effect."
+            "description": "Voice channel status set on the temporary VCs when they are created, with the owner, activity and VC placeholders of `default_name`. Null for none."
           },
           "user_limit": {
             "type": [
@@ -6897,7 +6897,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Bitrate of the temporary VCs in bps, capped to what the guild allows. Null or 0 for 64000."
+            "description": "Bitrate of the temporary VCs in bps. Null for the Discord default."
           },
           "category": {
             "type": [
@@ -6908,7 +6908,7 @@
           },
           "permissions_inherited": {
             "type": "string",
-            "description": "Where the permission overrides of the temporary VCs come from: GENERATOR copies those of the generator channel, CATEGORY syncs with the category, NONE starts without overrides.",
+            "description": "Where the temporary VCs get their permissions from: GENERATOR (copied from the generator channel), CATEGORY (synced with `category`, or copied from the generator when it is null) or NONE (no overrides).",
             "enum": [
               "GENERATOR",
               "CATEGORY",
@@ -6920,14 +6920,14 @@
               "string",
               "null"
             ],
-            "description": "Id of the role that locking and hiding apply to (they deny it connect or view). Null for @everyone."
+            "description": "Id of the role that locking and hiding a VC apply to. Null for @everyone."
           },
           "permissions_immune_role": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Id of a moderator role: it can always see, join and speak in the temporary VCs and their private chats, and owners can\u0027t ban or kick its members. Null for none."
+            "description": "Id of a moderator role that can always see and join the temporary VCs, can\u0027t be banned from them and can claim them. Null for none."
           },
           "owner_permissions": {
             "type": [
@@ -6942,11 +6942,11 @@
               "string",
               "null"
             ],
-            "description": "Id of a role given to the owner of a temporary VC while they own it, it moves to the new owner when the ownership changes. Null for none. Premium."
+            "description": "Id of a role given to the owner of a temporary VC for as long as they own it. Premium."
           },
           "initial_state": {
             "type": "string",
-            "description": "State of new temporary VCs, applied to `permissions_target_role`: UNLOCKED, LOCKED (can\u0027t join), HIDDEN (can\u0027t see) or UNHIDDEN. LOCKED and HIDDEN use `default_locked_name` or `default_hidden_name`.",
+            "description": "State of new temporary VCs: UNLOCKED, LOCKED (others can\u0027t join), HIDDEN (others can\u0027t see it) or UNHIDDEN.",
             "enum": [
               "UNLOCKED",
               "LOCKED",
@@ -6956,7 +6956,7 @@
           },
           "initial_position": {
             "type": "string",
-            "description": "Where new temporary VCs are placed: BEFORE (above the generator), AFTER (below it) or BOTTOM (end of the category). Ignored when `category` is not the category of the generator.",
+            "description": "Where new temporary VCs are placed: BEFORE or AFTER the generator, or BOTTOM of the category. BEFORE and AFTER only apply when `category` is set to the category of the generator.",
             "enum": [
               "BEFORE",
               "AFTER",
@@ -6965,19 +6965,19 @@
           },
           "rename_conditions": {
             "$ref": "#/components/schemas/RenameConditionsPatch",
-            "description": "When Astro renames a temporary VC automatically to keep its name up to date. Renames are limited by Discord to 2 every 10 minutes per channel."
+            "description": "When Astro renames temporary VCs automatically to keep their name up to date."
           },
           "commands_settings": {
             "$ref": "#/components/schemas/CommandsSettingsPatch",
-            "description": "Limits of what owners can set with the /limit and /bitrate commands."
+            "description": "Limits on what owners can set with the /limit and /bitrate commands."
           },
           "auto_chat": {
             "type": "boolean",
-            "description": "When true, every temporary VC gets its own private text chat, visible only to the members in the VC. Owners can still create one with /chat when false. Premium."
+            "description": "When true, every temporary VC gets a private text chat for the members in it. Without it, owners can still create one with /chat. Premium."
           },
           "auto_waiting": {
             "type": "boolean",
-            "description": "When true, every temporary VC gets a waiting room VC, where members wait to be moved in by the owner. Owners can still create one with /waiting-room create when false. Premium."
+            "description": "When true, every temporary VC gets a waiting room, a VC where members wait for the owner to let them in. Without it, owners can still create one with /waiting-room. Premium."
           },
           "chat_category": {
             "type": [
@@ -6991,7 +6991,7 @@
               "string",
               "null"
             ],
-            "description": "Topic of the private chats, plain text without placeholders. Null for none."
+            "description": "Topic of the private chats. Null for none."
           },
           "chat_nsfw": {
             "type": "boolean",
@@ -7007,7 +7007,7 @@
           },
           "chat_permissions_inherited": {
             "type": "string",
-            "description": "Where the permissions of the private chats come from: GENERATOR copies those of the generator channel, CATEGORY syncs with `chat_category`, NONE hides it from @everyone. Members in the VC can always see it.",
+            "description": "Where the private chats get their permissions from: GENERATOR, CATEGORY (their category) or NONE (hidden from everyone). Members in the VC can always see the chat. CATEGORY needs `chat_category`.",
             "enum": [
               "GENERATOR",
               "CATEGORY",
@@ -7016,14 +7016,14 @@
           },
           "default_chat_name": {
             "type": "string",
-            "description": "Name of the private chats (2 to 500 characters), same placeholders as `default_name` except `{n}` `{nato}` `{roman}`."
+            "description": "Name of the private chats, with the owner, activity and VC placeholders of `default_name`, plus `{vc_name}`."
           },
           "default_chat_text": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Message Astro sends when a temporary VC is created, in its private chat or else in the text chat of the VC. Same placeholders as `default_chat_name`. Ignored when `chat_interface` is set. Null for none. Premium."
+            "description": "Message Astro sends when a temporary VC is created, in its private chat or else in the VC text chat. Supports the owner, activity and VC placeholders of `default_name`. Null for none. Premium."
           },
           "default_chat_text_embed": {
             "type": "boolean",
@@ -7035,7 +7035,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Index in the guild `interfaces` of an interface Astro posts when a temporary VC is created, in its private chat or else in the text chat of the VC, instead of `default_chat_text`. Null for none. Premium."
+            "description": "Index in the guild `interfaces` of an interface to post when a temporary VC is created, sent instead of `default_chat_text`. Null for none. Premium."
           },
           "waiting_category": {
             "type": [
@@ -7046,7 +7046,7 @@
           },
           "waiting_permissions_inherited": {
             "type": "string",
-            "description": "Where the permissions of the waiting rooms come from: GENERATOR copies those of the generator channel, CATEGORY syncs with `waiting_category`, NONE has no overrides so everyone can join.",
+            "description": "Where the waiting rooms get their permissions from: GENERATOR, CATEGORY (their category) or NONE (anyone can join). CATEGORY needs `waiting_category`.",
             "enum": [
               "GENERATOR",
               "CATEGORY",
@@ -7055,7 +7055,7 @@
           },
           "default_waiting_name": {
             "type": "string",
-            "description": "Name of the waiting rooms (2 to 500 characters), same placeholders as `default_name`."
+            "description": "Name of the waiting rooms, same placeholders as `default_name` plus `{vc_name}`. The VC number placeholders only work when `default_name` uses them too."
           },
           "waiting_bitrate": {
             "type": [
@@ -7063,11 +7063,11 @@
               "null"
             ],
             "format": "int32",
-            "description": "Bitrate of the waiting rooms in bps. Null or 0 for 64000."
+            "description": "Bitrate of the waiting rooms in bps. Null for the Discord default."
           },
           "waiting_position": {
             "type": "string",
-            "description": "Where waiting rooms are placed: BEFORE (above their VC), AFTER (below it) or BOTTOM (end of the category).",
+            "description": "Where waiting rooms are placed: BEFORE or AFTER their VC, or BOTTOM of the category.",
             "enum": [
               "BEFORE",
               "AFTER",
@@ -7084,7 +7084,7 @@
           },
           "owner_permission_ids": {
             "type": "array",
-            "description": "Discord permissions the owner gets on their temporary VC, as JDA Permission names like `VOICE_MOVE_OTHERS` or `MANAGE_CHANNEL`. Invalid names are dropped. Empty for the default: VOICE_MOVE_OTHERS, VOICE_CONNECT, VIEW_CHANNEL.",
+            "description": "Discord permissions the owner gets on their temporary VC, as permission names like `VOICE_MOVE_OTHERS`. Empty for the default ones.",
             "items": {
               "type": "string"
             }
@@ -7096,19 +7096,19 @@
         "properties": {
           "state_change": {
             "type": "boolean",
-            "description": "Rename on lock, hide, unlock and unhide (with `default_locked_name` or `default_hidden_name`), and on claim and transfer."
+            "description": "Rename when the VC is locked, hidden, unlocked or unhidden, and on /transfer and /claim."
           },
           "owner_change": {
             "type": "boolean",
-            "description": "Rename the VC, its chat and waiting room when the owner changes."
+            "description": "Rename when the owner leaves and the VC passes to someone else."
           },
           "renamed": {
             "type": "boolean",
-            "description": "When false, a VC its owner renamed is not renamed automatically again until the owner changes."
+            "description": "Keep renaming a VC automatically after its owner renamed it by hand."
           },
           "activity_change": {
             "type": "boolean",
-            "description": "Rename when the activity of the owner changes, for the `{activity_*}` placeholders. Premium."
+            "description": "Rename when the activity of the owner changes, for the activity placeholders. Premium."
           }
         }
       },
@@ -7121,7 +7121,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Highest user limit owners can set, 0 to 99. Null for 99."
+            "description": "Highest user limit owners can set. Null for no restriction."
           },
           "min_user_limit": {
             "type": [
@@ -7129,7 +7129,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Lowest user limit owners can set, 0 to 99. Null for 0."
+            "description": "Lowest user limit owners can set. Null for no restriction."
           },
           "max_bitrate": {
             "type": [
@@ -7137,7 +7137,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Highest bitrate owners can set in bps, 8000 to 384000. Null for the guild maximum."
+            "description": "Highest bitrate owners can set, in bps. Null for no restriction."
           },
           "min_bitrate": {
             "type": [
@@ -7145,7 +7145,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Lowest bitrate owners can set in bps, 8000 to 384000. Null for 8000."
+            "description": "Lowest bitrate owners can set, in bps. Null for no restriction."
           }
         }
       },

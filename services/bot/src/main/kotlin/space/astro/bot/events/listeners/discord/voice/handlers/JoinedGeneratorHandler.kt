@@ -379,6 +379,19 @@ class JoinedGeneratorHandler(
             }
         }
 
+        // ////////////
+        // / STATUS ///
+        // ////////////
+        settings.defaultStatus
+            ?.let { VariablesManager.computeVcStatus(it, locale, owner, temporaryVC) }
+            ?.takeIf { it.isNotBlank() }
+            ?.also { status ->
+                temporaryVC
+                    .modifyStatus(status)
+                    .reason(L.t(locale, "reason.vc.status_updated"))
+                    .queue()
+            }
+
         // /////////////////////////////
         // / STORE TEMPORARY VC DATA ///
         // /////////////////////////////
