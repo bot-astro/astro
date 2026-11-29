@@ -191,11 +191,10 @@ const app = new Hono<{ Variables: RequestIdVariables }>();
 app.use(
   requestId({
     limitLength: 128,
-    // hono keeps only [\w=-] ids, ingress-nginx and api-central also use . and :, and a client chosen id ends up in logs
-    generator: (c) => {
-      const header = c.req.header('x-request-id');
-      return header && /^[\w.:-]{1,128}$/.test(header) ? header : randomUUID();
-    },
+    // same rules as api-central's RequestIdFilter, which would otherwise replace the forwarded id: the client's id,
+    // else Cloudflare's CF-Ray (Traefik generates none), else a new one. Ids end up in logs, hence the charset check
+    generator: (c) =>
+      [c.req.header('x-request-id'), c.req.header('cf-ray')].find((id) => id && /^[A-Za-z0-9._-]{8,128}$/.test(id)) ?? randomUUID(),
   }),
 );
 app.use(contextStorage());

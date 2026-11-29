@@ -153,12 +153,14 @@ test('caches the introspection of an active token', async () => {
 
 test('forwards the request id to api-central and returns it', async () => {
   received.length = 0;
-  const headers = { 'x-request-id': 'req.1:23' };
+  const headers = { 'x-request-id': 'req.1_23-abc', 'cf-ray': '8c1234abcd5678ef-FRA' };
   const response = await rpc('tools/call', { name: 'guilds_settings_get', arguments: { path: { guildId: '1' } } }, 'requestid', headers);
-  assert.equal(response.headers.get('x-request-id'), 'req.1:23');
+  assert.equal(response.headers.get('x-request-id'), 'req.1_23-abc');
   await response.text();
-  assert.equal(received.find((req) => req.url === '/oauth/introspect')?.headers['x-request-id'], 'req.1:23');
-  assert.equal(received.find((req) => req.url === '/v2/guilds/1/settings')?.headers['x-request-id'], 'req.1:23');
+  assert.equal(received.find((req) => req.url === '/oauth/introspect')?.headers['x-request-id'], 'req.1_23-abc');
+  assert.equal(received.find((req) => req.url === '/v2/guilds/1/settings')?.headers['x-request-id'], 'req.1_23-abc');
+  const ray = await rpc('tools/list', {}, 'good', { 'x-request-id': 'bad id!', 'cf-ray': '8c1234abcd5678ef-FRA' });
+  assert.equal(ray.headers.get('x-request-id'), '8c1234abcd5678ef-FRA');
   const generated = await rpc('tools/list', {}, 'good');
   assert.match(generated.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/);
 });

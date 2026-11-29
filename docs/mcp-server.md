@@ -125,7 +125,7 @@ Modelled on what Stripe and similar APIs do, because an LLM client retries, time
 
 | Feature | How it works |
 |---|---|
-| Request id | `RequestIdFilter` reuses the `X-Request-Id` that ingress-nginx adds to every request (replaced if it is not 8 to 128 safe characters), or generates `req_...`. It is in the MDC (log pattern `[%X{requestId}]`), the `X-Request-Id` response header and `request_id` of errors. Exposed through CORS. |
+| Request id | `RequestIdFilter` reuses the caller's `X-Request-Id`, else Cloudflare's `CF-Ray` (Traefik adds no request id), else generates `req_...`. Ids that are not 8 to 128 safe characters are ignored. The MCP server applies the same rules and forwards its id. It is in the MDC (log pattern `[%X{requestId}]`), the `X-Request-Id` response header and `request_id` of errors. Exposed through CORS. |
 | One error shape | `AErrorResponse`: `code`, `message`, `param` (field path like `rename_conditions.x` or query parameter), `request_id`. The rate limit filter and the security handlers go through `ControllersExceptionHandler` too. The OAuth `/oauth/token` keeps the RFC 6749 shape. |
 | Retry-After | On 429 (our limiter and Discord's) and on `409 IDEMPOTENCY_IN_PROGRESS`, from `AException.retryAfterSeconds`. |
 | Idempotency | `Idempotency-Key` header on `POST` and `PATCH` (`IdempotencyFilter`). Per user, 24 h in Redis (`IDK:` keys). Only 2xx responses are stored and replayed (`Idempotent-Replayed: true`), a failed request releases the key. Same key with another request: 422 `IDEMPOTENCY_KEY_REUSED`. Concurrent: 409. Not on multipart. The MCP server should send a fresh key per tool call. |

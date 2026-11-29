@@ -13,9 +13,10 @@ import java.util.*
 /**
  * Gives every request an id, put in the logs (MDC), in the `X-Request-Id` response header and in the error responses.
  *
- * ingress-nginx already generates an `X-Request-Id` for each request it forwards, it is reused so that
- * the ingress access logs and the application logs can be matched. Ids that are not made of a safe
- * charset are replaced, they come from the client and end up in the logs.
+ * An `X-Request-Id` sent by the caller is reused (the MCP server forwards its own). Otherwise the `CF-Ray` that
+ * Cloudflare adds to every request is used, so the application logs can be matched with Cloudflare's. Traefik does
+ * not generate request ids. Ids that are not made of a safe charset are ignored, they come from the client and end
+ * up in the logs.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -23,6 +24,7 @@ class RequestIdFilter : OncePerRequestFilter() {
     companion object {
         const val HEADER = "X-Request-Id"
         const val MDC_KEY = "requestId"
+        private const val CLOUDFLARE_RAY_HEADER = "CF-Ray"
 
         private val VALID_ID = Regex("^[A-Za-z0-9._-]{8,128}$")
     }
@@ -34,6 +36,7 @@ class RequestIdFilter : OncePerRequestFilter() {
     ) {
         val requestId =
             request.getHeader(HEADER)?.takeIf { VALID_ID.matches(it) }
+                ?: request.getHeader(CLOUDFLARE_RAY_HEADER)?.takeIf { VALID_ID.matches(it) }
                 ?: "req_${UUID.randomUUID().toString().replace("-", "")}"
 
         MDC.put(MDC_KEY, requestId)
