@@ -64,7 +64,7 @@ class ControllersExceptionHandler(
                 Resolved(
                     e.httpStatusCode,
                     e.errorCode,
-                    e.message ?: "Request failed.",
+                    e.message,
                     HttpHeaders().apply { e.retryAfterSeconds?.let { set(HttpHeaders.RETRY_AFTER, it.toString()) } },
                     e.param,
                 )
@@ -91,31 +91,7 @@ class ControllersExceptionHandler(
                     param = e.parameterName,
                 )
 
-            is HttpMessageNotReadableException, is JacksonException -> {
-                val jacksonException =
-                    generateSequence<Throwable>(e) { it.cause }
-                        .filterIsInstance<JacksonException>()
-                        .firstOrNull()
-                // the path of the field that failed to parse, like `rename_conditions.enabled` or `buttons[0].label`
-                val path =
-                    jacksonException
-                        ?.path
-                        ?.takeIf { it.isNotEmpty() }
-                        ?.fold("") { acc, ref ->
-                            if (ref.propertyName != null) {
-                                if (acc.isEmpty()) ref.propertyName else "$acc.${ref.propertyName}"
-                            } else {
-                                "$acc[${ref.index}]"
-                            }
-                        }
-                val message =
-                    when {
-                        path == null -> "Invalid request body."
-                        jacksonException is UnrecognizedPropertyException -> "Invalid request body: unknown field '$path'."
-                        else -> "Invalid request body: the field '$path' is missing or has an invalid value."
-                    }
-                Resolved(HttpStatus.BAD_REQUEST.value(), AErrorCode.INVALID_REQUEST, message, param = path)
-            }
+            is HttpMessageNotReadableException, is JacksonException -> resolveUnreadableBody(e)
 
             is TypeMismatchException ->
                 Resolved(HttpStatus.BAD_REQUEST.value(), AErrorCode.INVALID_REQUEST, "Invalid request parameter.")
@@ -158,5 +134,31 @@ class ControllersExceptionHandler(
         response.contentType = MediaType.APPLICATION_JSON_VALUE
         response.characterEncoding = "UTF-8"
         response.writer.write(jsonMapper.writeValueAsString(error.body))
+    }
+
+    private fun resolveUnreadableBody(e: Exception): Resolved {
+        val jacksonException =
+            generateSequence<Throwable>(e) { it.cause }
+                .filterIsInstance<JacksonException>()
+                .firstOrNull()
+        // the path of the field that failed to parse, like `rename_conditions.enabled` or `buttons[0].label`
+        val path =
+            jacksonException
+                ?.path
+                ?.takeIf { it.isNotEmpty() }
+                ?.fold("") { acc, ref ->
+                    if (ref.propertyName != null) {
+                        if (acc.isEmpty()) ref.propertyName else "$acc.${ref.propertyName}"
+                    } else {
+                        "$acc[${ref.index}]"
+                    }
+                }
+        val message =
+            when {
+                path == null -> "Invalid request body."
+                jacksonException is UnrecognizedPropertyException -> "Invalid request body: unknown field '$path'."
+                else -> "Invalid request body: the field '$path' is missing or has an invalid value."
+            }
+        return Resolved(HttpStatus.BAD_REQUEST.value(), AErrorCode.INVALID_REQUEST, message, param = path)
     }
 }

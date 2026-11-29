@@ -3,7 +3,7 @@ package space.astro.shared.core.exceptions
 open class AException(
     val httpStatusCode: Int,
     val errorCode: AErrorCode,
-    message: String,
+    override val message: String,
     cause: Throwable? = null,
     /** Name of the request field (or query parameter) that caused the error */
     val param: String? = null,
