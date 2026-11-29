@@ -7,7 +7,7 @@ import type { JSONObject } from "@modelcontextprotocol/server";
  * The schema of `ConnectionDataPatch`.
  */
 export const ConnectionDataPatch: JSONObject = {
-  "description": "Any subset of the fields of `ConnectionData`. Fields that are left out are not changed, null resets a field to its default.",
+  "description": "Any subset of the fields of `ConnectionData`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: id, role_id.",
   "properties": {
     "action": {
       "enum": [

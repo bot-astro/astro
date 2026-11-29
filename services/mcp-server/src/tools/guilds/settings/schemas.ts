@@ -58,13 +58,13 @@ export const GuildProfileUpdateBodyPatch: JSONObject = {
  * The schema of `GuildSettingsUpdateBodyPatch`.
  */
 export const GuildSettingsUpdateBodyPatch: JSONObject = {
-  "description": "Any subset of the fields of `GuildSettingsUpdateBody`. Fields that are left out are not changed, null resets a field to its default.",
+  "description": "Any subset of the fields of `GuildSettingsUpdateBody`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: allow_missing_admin_perms, locale.",
   "properties": {
     "allow_missing_admin_perms": {
       "type": "boolean"
     },
     "locale": {
-      "description": "BCP 47 language tag with the region, one of the languages the bot supports",
+      "description": "Language of the bot in the guild, one of: `ar`, `de`, `en-US`, `es-ES`, `fil`, `fr`, `id`, `it`, `ko`, `pt-BR`, `th`.",
       "type": "string"
     }
   },

@@ -31,11 +31,15 @@ const metadataUrl = getOAuthProtectedResourceMetadataUrl(resource);
 let metadataOptions: Parameters<typeof oauthMetadataResponse>[1] | undefined;
 let shuttingDown = false;
 
+// a hung api-central must fail the request instead of piling up open requests here
+const authTimeoutMs = 5_000;
+const toolTimeoutMs = 30_000;
+
 // api-central can start after this server, so keep trying instead of crashing: readiness stays down meanwhile
 async function loadMetadata(): Promise<void> {
   for (let attempt = 1; !shuttingDown; attempt++) {
     try {
-      const response = await fetch(`${apiUrl}/.well-known/oauth-authorization-server`);
+      const response = await fetch(`${apiUrl}/.well-known/oauth-authorization-server`, { signal: AbortSignal.timeout(authTimeoutMs) });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
@@ -72,30 +76,37 @@ interface Introspection {
 const introspectionTtlMs = 30_000;
 const introspectionCache = new LRUCache<string, Introspection>({ max: 10_000, ttl: introspectionTtlMs });
 
+// api-central could not answer, which says nothing about the token: a 401 would make the client throw it away and sign in again
+const introspectionUnavailable = () => new OAuthError(OAuthErrorCode.ServerError, 'The authorization server is unavailable');
+
 async function introspect(token: string): Promise<Introspection> {
   const key = createHash('sha256').update(token).digest('hex');
   const cached = introspectionCache.get(key);
   if (cached) {
     return cached;
   }
-  let response: Response;
+  let info: Introspection;
   try {
-    response = await fetch(`${apiUrl}/oauth/introspect`, {
+    const response = await fetch(`${apiUrl}/oauth/introspect`, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-request-id': currentRequestId() ?? randomUUID() },
       body: new URLSearchParams({ token }),
+      signal: AbortSignal.timeout(authTimeoutMs),
     });
+    if (!response.ok) {
+      introspectionFailures.add(1, { reason: `http_${response.status}` });
+      logger.error({ status: response.status }, 'Token introspection failed');
+      throw introspectionUnavailable();
+    }
+    info = (await response.json()) as Introspection;
   } catch (error) {
+    if (error instanceof OAuthError) {
+      throw error;
+    }
     introspectionFailures.add(1, { reason: 'unreachable' });
     logger.error({ error: String(error) }, 'Token introspection failed');
-    return { active: false };
+    throw introspectionUnavailable();
   }
-  if (!response.ok) {
-    introspectionFailures.add(1, { reason: `http_${response.status}` });
-    logger.error({ status: response.status }, 'Token introspection failed');
-    return { active: false };
-  }
-  const info = (await response.json()) as Introspection;
   const ttl = Math.min(introspectionTtlMs, info.exp ? info.exp * 1000 - Date.now() : Infinity);
   // a ttl of 0 would mean no expiry in lru-cache
   if (info.active && ttl > 0) {
@@ -154,12 +165,9 @@ const handler = createMcpHandler(
           const request = new Request(input, init);
           request.headers.set('authorization', `Bearer ${token}`);
           request.headers.set('x-request-id', currentRequestId() ?? randomUUID());
-          if (request.method === 'POST' || request.method === 'PATCH') {
-            request.headers.set('idempotency-key', randomUUID());
-          }
           const start = performance.now();
           try {
-            const response = await fetch(request);
+            const response = await fetch(request, { signal: AbortSignal.timeout(toolTimeoutMs) });
             if (response.status === 401 && token) {
               // the grant was revoked, so the next MCP request gets a 401 and the client signs in again
               introspectionCache.delete(createHash('sha256').update(token).digest('hex'));
@@ -207,7 +215,8 @@ app.use(async (c, next) => {
 app.all(resourcePath, async (c) => {
   const auth = await gate(c.req.raw);
   if (auth instanceof Response) {
-    return auth;
+    // the SDK answers server_error with a 500, a 503 tells the client to retry later with the same token
+    return auth.status === 500 ? new Response(auth.body, { status: 503, headers: { ...Object.fromEntries(auth.headers), 'retry-after': '5' } }) : auth;
   }
   return handler.fetch(c.req.raw, { authInfo: auth });
 });

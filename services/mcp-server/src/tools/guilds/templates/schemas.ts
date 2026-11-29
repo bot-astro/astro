@@ -7,7 +7,7 @@ import type { JSONObject } from "@modelcontextprotocol/server";
  * The schema of `TemplateDataPatch`.
  */
 export const TemplateDataPatch: JSONObject = {
-  "description": "Any subset of the fields of `TemplateData`. Fields that are left out are not changed, null resets a field to its default.",
+  "description": "Any subset of the fields of `TemplateData`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: name.",
   "properties": {
     "enabled_generator_ids": {
       "oneOf": [

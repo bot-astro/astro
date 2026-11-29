@@ -36,8 +36,8 @@ data class IdempotencyRecord(
 )
 
 /**
- * Makes `POST` and `PATCH` requests safe to retry: when a request has an `Idempotency-Key` header the first
- * successful response is stored for 24 hours and sent again for every request that repeats the same key.
+ * Makes `POST`, `PATCH` and `PUT` requests safe to retry (a `PUT` can create a Discord channel): when a request has an
+ * `Idempotency-Key` header the first successful response is stored for 24 hours and sent again for every request that repeats the same key.
  *
  * Keys are scoped to the user. Reusing a key for a different request fails (422), a request that arrives while
  * the first one is still running fails (409, retry after a second). Only successful responses are stored, a failed
@@ -62,7 +62,7 @@ class IdempotencyFilter(
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
         request.getHeader(HEADER) == null ||
-            (request.method != HttpMethod.POST.name() && request.method != HttpMethod.PATCH.name())
+            request.method !in setOf(HttpMethod.POST.name(), HttpMethod.PATCH.name(), HttpMethod.PUT.name())
 
     override fun doFilterInternal(
         request: HttpServletRequest,

@@ -25,6 +25,16 @@ export const tools: readonly Tool[] = [
         "body": {
           "$ref": "#/$defs/InterfaceCreateBody"
         },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "path": {
           "additionalProperties": false,
           "properties": {
@@ -59,6 +69,7 @@ export const tools: readonly Tool[] = [
       method: "POST",
       path: "/v2/guilds/{guildId}/settings/interfaces",
       pathOf: encodePath`/v2/guilds/${"guildId"}/settings/interfaces`,
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {
@@ -165,6 +176,16 @@ export const tools: readonly Tool[] = [
         "body": {
           "$ref": "#/$defs/InterfaceMoveBody"
         },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "path": {
           "additionalProperties": false,
           "properties": {
@@ -204,6 +225,7 @@ export const tools: readonly Tool[] = [
       method: "POST",
       path: "/v2/guilds/{guildId}/settings/interfaces/{interfaceId}/move",
       pathOf: encodePath`/v2/guilds/${"guildId"}/settings/interfaces/${"interfaceId"}/move`,
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {
@@ -242,6 +264,16 @@ export const tools: readonly Tool[] = [
       properties: {
         "body": {
           "$ref": "#/$defs/InterfaceDataPatch"
+        },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
         },
         "path": {
           "additionalProperties": false,
@@ -299,6 +331,7 @@ export const tools: readonly Tool[] = [
       query: [
         { name: "dryRun", explode: true },
       ],
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {

@@ -11,7 +11,9 @@ import space.astro.shared.core.utils.validation.asValidationResult
  * @param createChannel creates a new channel and uses it, [channelId] is ignored
  */
 data class UpdatesChannelUpdateBody(
-    @field:Schema(description = "Null disables the updates channel. Ignored when createChannel is true")
+    @field:Schema(
+        description = "The text channel to use. Null or left out disables the updates channel. Ignored when create_channel is true",
+    )
     val channelId: String?,
     val createChannel: Boolean = false,
 ) : Validatable {

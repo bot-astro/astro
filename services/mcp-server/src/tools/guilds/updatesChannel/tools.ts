@@ -12,12 +12,22 @@ export const tools: readonly Tool[] = [
   {
     name: "guilds_updatesChannel_update",
     title: "Update updates channel",
-    description: "Moves the updates channel (where Astro posts announcements and setup alerts) to another text channel, creates a new one with `create_channel`, or disables it with a null `channel_id`. Setting the channel that is already in use sets it up again. Returns the updated guild settings, `updates_channel_id` is the new channel.\n\nPUT /v2/guilds/{guildId}/settings/updates-channel",
+    description: "Moves the updates channel (where Astro posts announcements and setup alerts) to another text channel, creates a new one with `create_channel`, or disables it with a null `channel_id`. Always send `channel_id`: leaving it out also disables the updates channel. Every call with `create_channel` creates another channel, so send an Idempotency-Key and reuse it when retrying. Setting the channel that is already in use sets it up again. Returns the updated guild settings, `updates_channel_id` is the new channel.\n\nPUT /v2/guilds/{guildId}/settings/updates-channel",
     inputSchema: {
       type: "object",
       properties: {
         "body": {
           "$ref": "#/$defs/UpdatesChannelUpdateBody"
+        },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
         },
         "path": {
           "additionalProperties": false,
@@ -53,6 +63,7 @@ export const tools: readonly Tool[] = [
       method: "PUT",
       path: "/v2/guilds/{guildId}/settings/updates-channel",
       pathOf: encodePath`/v2/guilds/${"guildId"}/settings/updates-channel`,
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {

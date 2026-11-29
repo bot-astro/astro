@@ -84,7 +84,7 @@
           "Updates channel settings"
         ],
         "summary": "Update updates channel",
-        "description": "Moves the updates channel (where Astro posts announcements and setup alerts) to another text channel, creates a new one with `create_channel`, or disables it with a null `channel_id`. Setting the channel that is already in use sets it up again. Returns the updated guild settings, `updates_channel_id` is the new channel.",
+        "description": "Moves the updates channel (where Astro posts announcements and setup alerts) to another text channel, creates a new one with `create_channel`, or disables it with a null `channel_id`. Always send `channel_id`: leaving it out also disables the updates channel. Every call with `create_channel` creates another channel, so send an Idempotency-Key and reuse it when retrying. Setting the channel that is already in use sets it up again. Returns the updated guild settings, `updates_channel_id` is the new channel.",
         "operationId": "guilds.updatesChannel.update",
         "parameters": [
           {
@@ -96,6 +96,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -346,6 +357,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -468,6 +490,17 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -581,6 +614,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -704,6 +748,17 @@
               "type": "string"
             },
             "example": "V1StGXR8_Z5jdHi6B-myT"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -938,6 +993,17 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1051,6 +1117,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "responses": {
@@ -1146,6 +1223,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1239,7 +1327,7 @@
           "Guild settings"
         ],
         "summary": "Update bot profile",
-        "description": "Changes the nickname, bio, avatar and/or banner that Astro shows in this guild. Only the fields present in the body change, a null field resets it to the default Astro value. Avatar and banner are image urls, upload them with the media endpoints first. Returns the updated guild settings. Idempotent.",
+        "description": "Changes the nickname, bio, avatar and/or banner that Astro shows in this guild. Only the fields present in the body change, a null field resets it to the default Astro value. Avatar and banner are public image urls that Discord can download (images can be uploaded only from the dashboard, not with these tools). Dry run doesn\u0027t check that Discord accepts the images. Returns the updated guild settings. Idempotent.",
         "operationId": "guilds.settings.updateProfile",
         "parameters": [
           {
@@ -1261,6 +1349,17 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1374,6 +1473,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1498,6 +1608,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1732,6 +1853,17 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1855,6 +1987,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -1969,6 +2112,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -2093,6 +2247,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -2327,6 +2492,17 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -2440,6 +2616,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -2563,6 +2750,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -2797,6 +2995,17 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -2910,6 +3119,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -3118,6 +3338,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "responses": {
@@ -3320,6 +3551,17 @@
               "type": "string"
             },
             "example": "1234567890123456789"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -3500,6 +3742,19 @@
         "summary": "Create checkout",
         "description": "Returns the Chargebee hosted page (as JSON, with its `url`) that the user has to open and complete to buy `quantity` premium upgrades, billed monthly or yearly. Nothing is bought until the user completes the page.",
         "operationId": "billing.createCheckout",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3674,6 +3929,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
           }
         ],
         "requestBody": {
@@ -3768,6 +4034,19 @@
         "summary": "Logout",
         "description": "Logout and delete the session cookie",
         "operationId": "auth.logout",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "example": "3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13"
+          }
+        ],
         "responses": {
           "204": {
             "description": "Session deleted and session cookie expired."
@@ -5000,7 +5279,7 @@
               "string",
               "null"
             ],
-            "description": "Null disables the updates channel. Ignored when createChannel is true"
+            "description": "The text channel to use. Null or left out disables the updates channel. Ignored when create_channel is true"
           },
           "create_channel": {
             "type": "boolean"
@@ -5605,7 +5884,7 @@
           },
           "locale": {
             "type": "string",
-            "description": "BCP 47 language tag with the region, one of the languages the bot supports",
+            "description": "Language of the bot in the guild, one of: `ar`, `de`, `en-US`, `es-ES`, `fil`, `fr`, `id`, `it`, `ko`, `pt-BR`, `th`.",
             "example": "en-US"
           }
         },
@@ -5887,6 +6166,12 @@
           "float": {
             "type": "boolean"
           },
+          "floating_point_number": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "boolean"
+          },
           "node_type": {
             "type": "string",
             "enum": [
@@ -5945,12 +6230,6 @@
             "type": "boolean"
           },
           "binary": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "boolean"
-          },
-          "floating_point_number": {
             "type": "boolean"
           },
           "embedded_value": {
@@ -6331,20 +6610,20 @@
         ]
       },
       "GuildSettingsUpdateBodyPatch": {
-        "description": "Any subset of the fields of `GuildSettingsUpdateBody`. Fields that are left out are not changed, null resets a field to its default.",
+        "description": "Any subset of the fields of `GuildSettingsUpdateBody`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: allow_missing_admin_perms, locale.",
         "properties": {
           "allow_missing_admin_perms": {
             "type": "boolean"
           },
           "locale": {
             "type": "string",
-            "description": "BCP 47 language tag with the region, one of the languages the bot supports",
+            "description": "Language of the bot in the guild, one of: `ar`, `de`, `en-US`, `es-ES`, `fil`, `fr`, `id`, `it`, `ko`, `pt-BR`, `th`.",
             "example": "en-US"
           }
         }
       },
       "TemplateDataPatch": {
-        "description": "Any subset of the fields of `TemplateData`. Fields that are left out are not changed, null resets a field to its default.",
+        "description": "Any subset of the fields of `TemplateData`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: name.",
         "properties": {
           "id": {
             "type": "string"
@@ -6421,7 +6700,7 @@
         }
       },
       "InterfaceDataPatch": {
-        "description": "Any subset of the fields of `InterfaceData`. Fields that are left out are not changed, null resets a field to its default.",
+        "description": "Any subset of the fields of `InterfaceData`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: channel_id, embed_style, message_id.",
         "properties": {
           "channel_id": {
             "type": "string"
@@ -6441,7 +6720,7 @@
         }
       },
       "EmbedStylePatch": {
-        "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default.",
+        "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: color.",
         "properties": {
           "url": {
             "type": [
@@ -6517,7 +6796,7 @@
         }
       },
       "GeneratorSettingsPatch": {
-        "description": "Any subset of the fields of `GeneratorSettings`. Fields that are left out are not changed, null resets a field to its default.",
+        "description": "Any subset of the fields of `GeneratorSettings`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: default_name, id.",
         "properties": {
           "id": {
             "type": "string"
@@ -6781,7 +7060,7 @@
         }
       },
       "ConnectionDataPatch": {
-        "description": "Any subset of the fields of `ConnectionData`. Fields that are left out are not changed, null resets a field to its default.",
+        "description": "Any subset of the fields of `ConnectionData`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: id, role_id.",
         "properties": {
           "id": {
             "type": "string"

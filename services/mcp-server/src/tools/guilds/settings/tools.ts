@@ -84,6 +84,16 @@ export const tools: readonly Tool[] = [
         "body": {
           "$ref": "#/$defs/GuildSettingsUpdateBodyPatch"
         },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "path": {
           "additionalProperties": false,
           "properties": {
@@ -132,6 +142,7 @@ export const tools: readonly Tool[] = [
       query: [
         { name: "dryRun", explode: true },
       ],
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {
@@ -164,12 +175,22 @@ export const tools: readonly Tool[] = [
   {
     name: "guilds_settings_updateProfile",
     title: "Update bot profile",
-    description: "Changes the nickname, bio, avatar and/or banner that Astro shows in this guild. Only the fields present in the body change, a null field resets it to the default Astro value. Avatar and banner are image urls, upload them with the media endpoints first. Returns the updated guild settings. Idempotent.\n\nPATCH /v2/guilds/{guildId}/settings/profile",
+    description: "Changes the nickname, bio, avatar and/or banner that Astro shows in this guild. Only the fields present in the body change, a null field resets it to the default Astro value. Avatar and banner are public image urls that Discord can download (images can be uploaded only from the dashboard, not with these tools). Dry run doesn't check that Discord accepts the images. Returns the updated guild settings. Idempotent.\n\nPATCH /v2/guilds/{guildId}/settings/profile",
     inputSchema: {
       type: "object",
       properties: {
         "body": {
           "$ref": "#/$defs/GuildProfileUpdateBodyPatch"
+        },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
         },
         "path": {
           "additionalProperties": false,
@@ -219,6 +240,7 @@ export const tools: readonly Tool[] = [
       query: [
         { name: "dryRun", explode: true },
       ],
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {

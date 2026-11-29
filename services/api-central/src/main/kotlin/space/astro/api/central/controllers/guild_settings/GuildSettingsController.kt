@@ -180,7 +180,8 @@ class GuildSettingsController(
         description =
             "Changes the nickname, bio, avatar and/or banner that Astro shows in this guild. Only the fields present " +
                 "in the body change, a null field resets it to the default Astro value. " +
-                "Avatar and banner are image urls, upload them with the media endpoints first. " +
+                "Avatar and banner are public image urls that Discord can download (images can be uploaded only from the " +
+                "dashboard, not with these tools). Dry run doesn't check that Discord accepts the images. " +
                 "Returns the updated guild settings. Idempotent.",
         extensions = [Extension(properties = [ExtensionProperty(name = "x-merge-patch-of", value = "GuildProfileUpdateBody")])],
     )

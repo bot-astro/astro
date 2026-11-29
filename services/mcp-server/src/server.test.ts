@@ -14,6 +14,11 @@ const stub = createServer((req, res) => {
     req.on('data', (chunk) => (body += chunk));
     req.on('end', () => {
       const token = new URLSearchParams(body).get('token');
+      if (token === 'down') {
+        res.statusCode = 502;
+        res.end('Bad gateway');
+        return;
+      }
       const aud = token === 'otheraud' ? 'http://localhost:1/mcp' : mcp;
       const scope = token === 'readonly' ? 'guilds:read' : token === 'noscope' ? '' : 'guilds:read guilds:write';
       res.end(JSON.stringify(token && token !== 'bad' ? { active: true, scope, client_id: 'c', aud, exp: Math.floor(Date.now() / 1000) + 3600 } : { active: false }));
@@ -75,6 +80,13 @@ test('a token api-central rejects is a 401', async () => {
   assert.equal((await rpc('tools/list', {}, 'bad')).status, 401);
 });
 
+test('api-central failing to introspect is a 503, not a 401 that would sign the user out', async () => {
+  const response = await rpc('tools/list', {}, 'down');
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('retry-after'), '5');
+  assert.equal(response.headers.get('www-authenticate'), null);
+});
+
 const listTools = async (token: string) => {
   const body = await (await rpc('tools/list', {}, token)).text();
   const result = JSON.parse(body.split('\ndata: ')[1]!.split('\n')[0]!).result as { tools: { name: string }[] };
@@ -115,16 +127,17 @@ test('lists only the exposed tools', async () => {
   console.log(`tools/list is ${size} bytes`);
 });
 
-test('a write call forwards the token and an idempotency key', async () => {
+test('a write call forwards the token and the idempotency key the agent chose', async () => {
   received.length = 0;
-  const response = await rpc('tools/call', { name: 'guilds_settings_update', arguments: { path: { guildId: '1' }, body: {} } }, 'good');
+  const args = { path: { guildId: '1' }, body: {}, headers: { 'idempotency-key': 'key-1' } };
+  const response = await rpc('tools/call', { name: 'guilds_settings_update', arguments: args }, 'good');
   assert.equal(response.status, 200);
   // the response is a stream, the tool runs before its result is written
   await response.text();
   const call = received.find((req) => req.method === 'PATCH');
   assert.equal(call?.url, '/v2/guilds/1/settings');
   assert.equal(call?.headers.authorization, 'Bearer good');
-  assert.ok(call?.headers['idempotency-key']);
+  assert.equal(call?.headers['idempotency-key'], 'key-1');
 });
 
 const result = async (response: Response) => JSON.parse((await response.text()).split('\ndata: ')[1]!.split('\n')[0]!).result;

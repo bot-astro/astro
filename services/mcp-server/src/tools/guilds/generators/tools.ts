@@ -24,6 +24,16 @@ export const tools: readonly Tool[] = [
         "body": {
           "$ref": "#/$defs/GeneratorCreateBody"
         },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "path": {
           "additionalProperties": false,
           "properties": {
@@ -58,6 +68,7 @@ export const tools: readonly Tool[] = [
       method: "POST",
       path: "/v2/guilds/{guildId}/settings/generators",
       pathOf: encodePath`/v2/guilds/${"guildId"}/settings/generators`,
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {
@@ -164,6 +175,16 @@ export const tools: readonly Tool[] = [
         "body": {
           "$ref": "#/$defs/GeneratorSettingsPatch"
         },
+        "headers": {
+          "additionalProperties": false,
+          "properties": {
+            "idempotency-key": {
+              "description": "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call fails or its result is lost (timeout, network error), retry it with the same key and the same arguments: the change is applied only once and the first result is returned.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "path": {
           "additionalProperties": false,
           "properties": {
@@ -219,6 +240,7 @@ export const tools: readonly Tool[] = [
       query: [
         { name: "dryRun", explode: true },
       ],
+      headers: ["idempotency-key"],
       body: { mediaTypes: ["application/json"] },
       responses: {
         schemas: {

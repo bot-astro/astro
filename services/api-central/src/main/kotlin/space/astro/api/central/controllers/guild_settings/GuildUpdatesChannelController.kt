@@ -27,6 +27,8 @@ class GuildUpdatesChannelController(
         description =
             "Moves the updates channel (where Astro posts announcements and setup alerts) to another text channel, " +
                 "creates a new one with `create_channel`, or disables it with a null `channel_id`. " +
+                "Always send `channel_id`: leaving it out also disables the updates channel. " +
+                "Every call with `create_channel` creates another channel, so send an Idempotency-Key and reuse it when retrying. " +
                 "Setting the channel that is already in use sets it up again. Returns the updated guild settings, " +
                 "`updates_channel_id` is the new channel.",
     )

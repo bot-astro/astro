@@ -82,7 +82,7 @@ export const GeneratorCreateBody: JSONObject = {
  * The schema of `GeneratorSettingsPatch`.
  */
 export const GeneratorSettingsPatch: JSONObject = {
-  "description": "Any subset of the fields of `GeneratorSettings`. Fields that are left out are not changed, null resets a field to its default.",
+  "description": "Any subset of the fields of `GeneratorSettings`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: default_name, id.",
   "properties": {
     "auto_chat": {
       "type": "boolean"

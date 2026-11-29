@@ -24,6 +24,7 @@ const uri = (skill: Skill) => `skill://astro/${skill.name}/SKILL.md`;
 export const instructions = [
   'Astro is a Discord bot for temporary voice channels and voice roles. These tools read and change its configuration in the Discord servers the user manages.',
   'Start with guilds_settings_get to learn the ids, change things with the update tools (partial updates, dryRun available) and ask before deleting.',
+  'Give each write a new headers["idempotency-key"] (a UUID) and reuse it when retrying that call, so a retry never applies the change twice.',
   'Guides with the full workflow are available as resources and prompts:',
   ...skills.map((skill) => `- ${uri(skill)}: ${skill.description}`),
 ].join('\n');

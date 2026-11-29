@@ -17,6 +17,7 @@ import io.swagger.v3.oas.models.media.MediaType
 import io.swagger.v3.oas.models.media.ObjectSchema
 import io.swagger.v3.oas.models.media.Schema
 import io.swagger.v3.oas.models.media.StringSchema
+import io.swagger.v3.oas.models.parameters.HeaderParameter
 import io.swagger.v3.oas.models.parameters.RequestBody
 import io.swagger.v3.oas.models.responses.ApiResponse
 import io.swagger.v3.oas.models.responses.ApiResponses
@@ -30,7 +31,11 @@ import org.springdoc.core.customizers.OperationCustomizer
 import org.springdoc.core.providers.ObjectMapperProvider
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import space.astro.shared.core.exceptions.AErrorCode
+import space.astro.shared.core.lang.L
 import space.astro.shared.core.properties.api_central.CentralApiProperties
 import kotlin.reflect.full.primaryConstructor
 
@@ -141,7 +146,7 @@ class OpenApiConfiguration(
                         problem. A request can send its own `X-Request-Id` (8 to 128 letters, digits, `.`, `_` or `-`).
 
                         ## Retrying writes
-                        `POST` and `PATCH` requests accept an `Idempotency-Key` header (any unique string up to 255 characters, like a UUID).
+                        `POST`, `PATCH` and `PUT` requests accept an `Idempotency-Key` header (any unique string up to 255 characters, like a UUID).
                         The first successful response is stored for 24 hours and sent again, with an `Idempotent-Replayed: true` header,
                         when the same key is repeated, so a retry never repeats the change. Reusing a key for a different request fails
                         with 422 `IDEMPOTENCY_KEY_REUSED`, repeating it while the first request is still running fails with 409
@@ -150,9 +155,10 @@ class OpenApiConfiguration(
 
                         ## Partial updates and dry runs
                         The `PATCH` update endpoints change only the fields of the body, as a JSON Merge Patch: nested objects are merged
-                        field by field, lists are replaced as a whole, and a null field resets it to its default. They also accept
-                        `dryRun=true`: all the checks run (validation, premium, existence) and the result is returned but nothing is saved or
-                        changed on Discord. Other endpoints reject `dryRun=true` with 400.
+                        field by field, lists are replaced as a whole, and a null field resets it to its default (fields without a default
+                        reject null). They also accept `dryRun=true`: the checks of the API run (validation, premium, existence) and the
+                        result is returned but nothing is saved or changed on Discord, so Discord can still reject the real call (for example
+                        an image URL it can't load). Other endpoints reject `dryRun=true` with 400.
 
                         ## Premium
                         Some actions are limited on free guilds, they fail with 403 `PREMIUM_REQUIRED` and a `message` that says what to
@@ -263,6 +269,9 @@ class OpenApiConfiguration(
                 Region.entries.filter { !it.isVip && it != Region.UNKNOWN && it != Region.AUTOMATIC }.joinToString { "`${it.key}`" } +
                 ". Null or left out for automatic."
 
+            schemas["GuildSettingsUpdateBody"]?.properties?.get("locale")?.description =
+                "Language of the bot in the guild, one of: " + L.locales.joinToString { "`${it.toLanguageTag()}`" } + "."
+
             openApi.paths?.values?.flatMap { it.readOperations() }?.forEach { operation ->
                 val patchedSchema = operation.extensions?.remove(MERGE_PATCH_EXTENSION) as? String ?: return@forEach
                 val patchSchemaName = createPatchSchema(schemas, patchedSchema)
@@ -296,8 +305,10 @@ class OpenApiConfiguration(
         val copy = mapper.readValue(mapper.writeValueAsString(schemas.getValue(name)), Schema::class.java)
         schemas[patchName] = copy
         copy.required = null
+        val withoutDefault = schemas.getValue(name).required.orEmpty()
         copy.description =
-            "Any subset of the fields of `$name`. Fields that are left out are not changed, null resets a field to its default."
+            "Any subset of the fields of `$name`. Fields that are left out are not changed, null resets a field to its default." +
+            if (withoutDefault.isEmpty()) "" else " These fields have no default and reject null: ${withoutDefault.joinToString()}."
         copy.properties?.values?.forEach { property ->
             val ref = property.`$ref`?.substringAfterLast('/') ?: return@forEach
             if (!schemas[ref]?.properties.isNullOrEmpty()) {
@@ -329,6 +340,25 @@ class OpenApiConfiguration(
             val isPublic = handlerMethod.hasMethodAnnotation(SecurityRequirements::class.java)
             if (isPublic || operation.tags?.contains(WEBHOOKS_TAG) == true) {
                 return@OperationCustomizer operation
+            }
+
+            val consumes =
+                handlerMethod.getMethodAnnotation(PostMapping::class.java)?.consumes
+                    ?: handlerMethod.getMethodAnnotation(PatchMapping::class.java)?.consumes
+                    ?: handlerMethod.getMethodAnnotation(PutMapping::class.java)?.consumes
+            if (consumes != null && consumes.none { it.startsWith("multipart/") }) {
+                operation.addParametersItem(
+                    HeaderParameter()
+                        .name(IdempotencyFilter.HEADER)
+                        .required(false)
+                        .schema(StringSchema().maxLength(255))
+                        .example("3f1c9a52-7b0e-4d8a-9c61-2e5f0b7a4d13")
+                        .description(
+                            "Makes the change safe to retry. Send a new unique value (like a UUID) for each change. When the call " +
+                                "fails or its result is lost (timeout, network error), retry it with the same key and the same " +
+                                "arguments: the change is applied only once and the first result is returned.",
+                        ),
+                )
             }
 
             val responses = operation.responses ?: ApiResponses().also { operation.responses = it }

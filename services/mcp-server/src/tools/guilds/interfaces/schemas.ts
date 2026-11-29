@@ -7,7 +7,7 @@ import type { JSONObject } from "@modelcontextprotocol/server";
  * The schema of `EmbedStylePatch`.
  */
 export const EmbedStylePatch: JSONObject = {
-  "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default.",
+  "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: color.",
   "properties": {
     "author_icon_url": {
       "oneOf": [
@@ -145,7 +145,7 @@ export const InterfaceCreateBody: JSONObject = {
  * The schema of `InterfaceDataPatch`.
  */
 export const InterfaceDataPatch: JSONObject = {
-  "description": "Any subset of the fields of `InterfaceData`. Fields that are left out are not changed, null resets a field to its default.",
+  "description": "Any subset of the fields of `InterfaceData`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: channel_id, embed_style, message_id.",
   "properties": {
     "buttons": {
       "items": {
@@ -158,7 +158,7 @@ export const InterfaceDataPatch: JSONObject = {
     },
     "embed_style": {
       "$ref": "#/$defs/EmbedStylePatch",
-      "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default."
+      "description": "Any subset of the fields of `EmbedStyle`. Fields that are left out are not changed, null resets a field to its default. These fields have no default and reject null: color."
     },
     "message_id": {
       "type": "string"

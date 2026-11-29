@@ -10,7 +10,6 @@
     "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {
-    "@cloudflare/forge": "^0.3.0",
     "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/server": "^2.4.0",
     "@opentelemetry/api": "^1.10.0",
@@ -23,6 +22,7 @@
     "pino": "^10.4.0"
   },
   "devDependencies": {
+    "@cloudflare/forge": "^0.3.0",
     "@types/node": "^26.6.7",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"

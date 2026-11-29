@@ -9,7 +9,7 @@ import type { JSONObject } from "@modelcontextprotocol/server";
 export const UpdatesChannelUpdateBody: JSONObject = {
   "properties": {
     "channel_id": {
-      "description": "Null disables the updates channel. Ignored when createChannel is true",
+      "description": "The text channel to use. Null or left out disables the updates channel. Ignored when create_channel is true",
       "oneOf": [
         {
           "type": "string"
