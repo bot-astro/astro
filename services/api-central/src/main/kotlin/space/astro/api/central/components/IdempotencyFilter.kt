@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 import org.springframework.web.util.ContentCachingResponseWrapper
 import space.astro.api.central.models.auth.AuthPrincipal
+import space.astro.api.central.utils.sha256Hex
 import space.astro.shared.core.exceptions.ABadRequestException
 import space.astro.shared.core.exceptions.AIdempotencyInProgressException
 import space.astro.shared.core.exceptions.AIdempotencyKeyReusedException
@@ -22,7 +23,6 @@ import tools.jackson.module.kotlin.readValue
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
 import java.io.InputStreamReader
-import java.security.MessageDigest
 import java.time.Duration
 import java.util.*
 
@@ -94,8 +94,8 @@ class IdempotencyFilter(
 
         val body = request.inputStream.readAllBytes()
         val fingerprint =
-            sha256("${request.method} ${request.requestURI}?${request.queryString.orEmpty()}\n".toByteArray() + body)
-        val redisKey = RedisKey.IDEMPOTENCY(userId, sha256(key.toByteArray()))
+            sha256Hex("${request.method} ${request.requestURI}?${request.queryString.orEmpty()}\n".toByteArray() + body)
+        val redisKey = RedisKey.IDEMPOTENCY(userId, sha256Hex(key.toByteArray()))
 
         val isFirstRequest =
             redis.opsForValue().setIfAbsent(redisKey, jsonMapper.writeValueAsString(IdempotencyRecord(fingerprint, false)), IN_PROGRESS_TTL)
@@ -145,8 +145,6 @@ class IdempotencyFilter(
         response.setHeader(REPLAYED_HEADER, "true")
         record.body?.let { response.outputStream.write(it.toByteArray(Charsets.UTF_8)) }
     }
-
-    private fun sha256(value: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value))
 
     /** The body is read to build the fingerprint, this gives it again to the controllers */
     private class ReplayableRequest(

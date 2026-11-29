@@ -6,6 +6,8 @@ import space.astro.api.central.models.mcp.McpAuthCode
 import space.astro.api.central.models.mcp.McpAuthRequest
 import space.astro.api.central.models.mcp.McpGrant
 import space.astro.api.central.models.mcp.McpToken
+import space.astro.api.central.utils.sha256
+import space.astro.api.central.utils.sha256Hex
 import space.astro.shared.core.utils.redis.RedisKey
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue
@@ -94,7 +96,7 @@ class McpOAuthService(
 
         val code = randomString()
         redis.opsForValue().set(
-            RedisKey.MCP_AUTH_CODE(sha256(code)),
+            RedisKey.MCP_AUTH_CODE(sha256Hex(code)),
             jsonMapper.writeValueAsString(
                 McpAuthCode(
                     request.clientId,
@@ -127,7 +129,7 @@ class McpOAuthService(
         codeVerifier: String,
         resource: String?,
     ): McpTokenPair? {
-        val hash = sha256(code)
+        val hash = sha256Hex(code)
         // the code is deleted even if the checks below fail so it can't be guessed by retrying
         val authCode: McpAuthCode? =
             redis.opsForValue().getAndDelete(RedisKey.MCP_AUTH_CODE(hash))?.let { jsonMapper.readValue(it) }
@@ -139,7 +141,7 @@ class McpOAuthService(
 
         val challenge =
             Base64.getUrlEncoder().withoutPadding().encodeToString(
-                MessageDigest.getInstance("SHA-256").digest(codeVerifier.toByteArray()),
+                sha256(codeVerifier.toByteArray()),
             )
 
         val sameRequest = authCode.clientId == clientId && authCode.redirectUri == redirectUri
@@ -174,7 +176,7 @@ class McpOAuthService(
         refreshToken: String,
         clientId: String,
     ): McpTokenPair? {
-        val hash = sha256(refreshToken)
+        val hash = sha256Hex(refreshToken)
         val token: McpToken? =
             redis.opsForValue().getAndDelete(RedisKey.MCP_REFRESH_TOKEN(hash))?.let { jsonMapper.readValue(it) }
 
@@ -194,7 +196,7 @@ class McpOAuthService(
         val token =
             redis
                 .opsForValue()
-                .get(RedisKey.MCP_ACCESS_TOKEN(sha256(accessToken)))
+                .get(RedisKey.MCP_ACCESS_TOKEN(sha256Hex(accessToken)))
                 ?.let<String, McpToken> { jsonMapper.readValue(it) }
                 ?.takeIf { isGrantActive(it.grantId) }
                 ?: return null
@@ -211,7 +213,7 @@ class McpOAuthService(
      */
     fun introspect(accessToken: String): McpTokenIntrospection? {
         val token = getAccessToken(accessToken) ?: return null
-        val expiresIn = redis.getExpire(RedisKey.MCP_ACCESS_TOKEN(sha256(accessToken)), TimeUnit.SECONDS)
+        val expiresIn = redis.getExpire(RedisKey.MCP_ACCESS_TOKEN(sha256Hex(accessToken)), TimeUnit.SECONDS)
         if (expiresIn <= 0) return null
         return McpTokenIntrospection(token, expiresIn)
     }
@@ -258,7 +260,7 @@ class McpOAuthService(
      * Unknown tokens are ignored.
      */
     fun revokeToken(token: String) {
-        val hash = sha256(token)
+        val hash = sha256Hex(token)
         val refreshToken: McpToken? = redis.opsForValue().get(RedisKey.MCP_REFRESH_TOKEN(hash))?.let { jsonMapper.readValue(it) }
         if (refreshToken != null) {
             revokeGrant(refreshToken.grantId)
@@ -300,8 +302,8 @@ class McpOAuthService(
         val accessToken = randomString()
         val refreshToken = randomString()
 
-        redis.opsForValue().set(RedisKey.MCP_ACCESS_TOKEN(sha256(accessToken)), serializedToken, ACCESS_TOKEN_TTL)
-        redis.opsForValue().set(RedisKey.MCP_REFRESH_TOKEN(sha256(refreshToken)), serializedToken, REFRESH_TOKEN_TTL)
+        redis.opsForValue().set(RedisKey.MCP_ACCESS_TOKEN(sha256Hex(accessToken)), serializedToken, ACCESS_TOKEN_TTL)
+        redis.opsForValue().set(RedisKey.MCP_REFRESH_TOKEN(sha256Hex(refreshToken)), serializedToken, REFRESH_TOKEN_TTL)
 
         return McpTokenPair(accessToken, refreshToken, ACCESS_TOKEN_TTL, scopes)
     }
@@ -314,6 +316,4 @@ class McpOAuthService(
         secureRandom.nextBytes(bytes)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
-
-    private fun sha256(value: String): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.toByteArray()))
 }
