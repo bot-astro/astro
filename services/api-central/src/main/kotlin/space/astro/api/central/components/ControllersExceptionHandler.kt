@@ -91,7 +91,7 @@ class ControllersExceptionHandler(
                     param = e.parameterName,
                 )
 
-            is HttpMessageNotReadableException, is JacksonException -> resolveUnreadableBody(e)
+            is HttpMessageNotReadableException, is InvalidMergePatchException -> resolveUnreadableBody(e)
 
             is TypeMismatchException ->
                 Resolved(HttpStatus.BAD_REQUEST.value(), AErrorCode.INVALID_REQUEST, "Invalid request parameter.")
