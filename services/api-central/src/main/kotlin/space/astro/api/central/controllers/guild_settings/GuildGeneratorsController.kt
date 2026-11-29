@@ -202,7 +202,10 @@ class GuildGeneratorsController(
             guildSettingsRepository.findByGuildID(guildId)
                 ?: throw ANotFoundException("Guild with ID $guildId not found in Astro database")
 
-        guildSettings.generators.removeIf { it.id == generatorId }
+        // without this check any channel id, even one that isn't a generator, would be deleted on Discord
+        if (!guildSettings.generators.removeIf { it.id == generatorId }) {
+            throw ANotFoundException("Generator with ID $generatorId not found for guild with id $guildId")
+        }
         try {
             botApiClient.deleteChannel(guildId, generatorId)
         } catch (_: Exception) {
