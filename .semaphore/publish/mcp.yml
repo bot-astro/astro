@@ -9,8 +9,13 @@ agent:
 global_job_config:
   prologue:
     commands:
+      # registry versions and the public repo can't be rolled back, so only reviewed code is published
+      - '[ "$SEMAPHORE_GIT_REF_TYPE" = "branch" ] && [ "$SEMAPHORE_GIT_BRANCH" = "master" ] || (echo "Publish MCP only runs on master" && exit 1)'
       - checkout
-      - export VERSION=$(jq -r .version services/mcp-server/server.json)
+      - export VERSION=$(jq -r .version services/mcp-server/package.json)
+      - '[ "$(jq -r .version services/mcp-server/server.json)" = "$VERSION" ] || (echo "server.json version differs from package.json $VERSION" && exit 1)'
+      - '[ "$(jq -r .version services/mcp-server/plugin/.claude-plugin/plugin.json)" = "$VERSION" ] || (echo "plugin.json version differs from package.json $VERSION" && exit 1)'
+      - '[ "$(jq -r ".plugins[0].version" services/mcp-server/plugin/.claude-plugin/marketplace.json)" = "$VERSION" ] || (echo "marketplace.json version differs from package.json $VERSION" && exit 1)'
 
 blocks:
   - name: Publish to the MCP Registry
