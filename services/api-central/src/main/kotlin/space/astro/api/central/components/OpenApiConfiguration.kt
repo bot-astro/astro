@@ -294,6 +294,10 @@ class OpenApiConfiguration(
                             ),
                         )
             }
+
+            // the JsonNode bodies of the PATCH operations are replaced above, the schema springdoc made of the Jackson class
+            // is unused and its properties come out in a different order on every build, which breaks the CI drift check
+            schemas.remove("JsonNode")
         }
 
     /**
