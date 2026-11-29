@@ -414,7 +414,7 @@ class OpenApiConfiguration(
                 addError(
                     "404",
                     "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild " +
-                        "(`BOT_NOT_IN_GUILD`).",
+                        "(`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
                 )
             }
             addError("429", "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.", retryAfter = true)

@@ -43,7 +43,8 @@ class GuildSettingsController(
                 "generators, interfaces, voice roles (connections), templates and entitlements. " +
                 "Creates the default settings if the guild has none yet. " +
                 "Read this first to learn the ids needed by the other guild endpoints. " +
-                "Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild.",
+                "Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild, then get the link that adds it " +
+                "with guilds.invite.get.",
     )
     @GetMapping(CentralApiEndpoint.GUILD_SETTINGS)
     @CanManageGuildMiddleware
@@ -57,7 +58,7 @@ class GuildSettingsController(
                 throw AException(
                     httpStatusCode = 404,
                     errorCode = AErrorCode.BOT_NOT_IN_GUILD,
-                    message = "Astro is not in guild with ID $guildId",
+                    message = "Astro is not in guild with ID $guildId, get the link that adds it with guilds.invite.get",
                 )
             }
 

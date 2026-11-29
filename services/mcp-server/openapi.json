@@ -161,7 +161,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -254,7 +254,7 @@
           "Guild settings"
         ],
         "summary": "Get guild settings",
-        "description": "Returns the full configuration of Astro in the guild: language, bot profile, premium status, generators, interfaces, voice roles (connections), templates and entitlements. Creates the default settings if the guild has none yet. Read this first to learn the ids needed by the other guild endpoints. Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild.",
+        "description": "Returns the full configuration of Astro in the guild: language, bot profile, premium status, generators, interfaces, voice roles (connections), templates and entitlements. Creates the default settings if the guild has none yet. Read this first to learn the ids needed by the other guild endpoints. Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild, then get the link that adds it with guilds.invite.get.",
         "operationId": "guilds.settings.get",
         "parameters": [
           {
@@ -300,7 +300,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -422,7 +422,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -555,7 +555,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -679,7 +679,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -813,7 +813,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -915,7 +915,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1058,7 +1058,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1162,7 +1162,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1281,7 +1281,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1414,7 +1414,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1538,7 +1538,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1673,7 +1673,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1775,7 +1775,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1918,7 +1918,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2052,7 +2052,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2177,7 +2177,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2312,7 +2312,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2414,7 +2414,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2557,7 +2557,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2681,7 +2681,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2815,7 +2815,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2917,7 +2917,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3060,7 +3060,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3184,7 +3184,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3277,7 +3277,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3383,7 +3383,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3493,7 +3493,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3628,7 +3628,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4094,6 +4094,99 @@
         "x-forge-skip": true
       }
     },
+    "/v2/guilds/{guildId}/invite": {
+      "get": {
+        "tags": [
+          "Guild invite"
+        ],
+        "summary": "Get invite link",
+        "description": "Returns the link that adds Astro to the guild. Use it when the user wants to add Astro to a server or another tool fails with 404 BOT_NOT_IN_GUILD. Give the user the url exactly as returned, never write an invite link yourself. The user opens it, authorizes Astro on Discord, then you can retry.",
+        "operationId": "guilds.invite.get",
+        "parameters": [
+          {
+            "name": "guildId",
+            "in": "path",
+            "description": "Id of the Discord guild (server). The user must be allowed to manage it.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1234567890123456789"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildInviteResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`UNAUTHENTICATED`), the user has to log in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user cannot manage the guild (`UNAUTHORIZED`), or the guild needs premium for this (`PREMIUM_REQUIRED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/guilds/{guildId}/errors": {
       "get": {
         "tags": [
@@ -4160,7 +4253,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4245,7 +4338,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4469,7 +4562,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4565,7 +4658,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5019,7 +5112,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5118,7 +5211,7 @@
             }
           },
           "404": {
-            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`).",
+            "description": "The guild or the target of the request was not found (`NOT_FOUND`), or Astro is not in the guild (`BOT_NOT_IN_GUILD`, get the link that adds it with `guilds.invite.get`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6217,6 +6310,17 @@
           "file_name",
           "id",
           "type",
+          "url"
+        ]
+      },
+      "GuildInviteResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Link that adds Astro to the guild, to give to the user as is"
+          }
+        },
+        "required": [
           "url"
         ]
       },

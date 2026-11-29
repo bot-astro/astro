@@ -15,7 +15,7 @@ export const tools: readonly Tool[] = [
   {
     name: "guilds_settings_get",
     title: "Get guild settings",
-    description: "Returns the full configuration of Astro in the guild: language, bot profile, premium status, generators, interfaces, voice roles (connections), templates and entitlements. Creates the default settings if the guild has none yet. Read this first to learn the ids needed by the other guild endpoints. Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild.\n\nGET /v2/guilds/{guildId}/settings",
+    description: "Returns the full configuration of Astro in the guild: language, bot profile, premium status, generators, interfaces, voice roles (connections), templates and entitlements. Creates the default settings if the guild has none yet. Read this first to learn the ids needed by the other guild endpoints. Fails with 404 BOT_NOT_IN_GUILD if Astro was not added to the guild, then get the link that adds it with guilds.invite.get.\n\nGET /v2/guilds/{guildId}/settings",
     inputSchema: {
       type: "object",
       properties: {

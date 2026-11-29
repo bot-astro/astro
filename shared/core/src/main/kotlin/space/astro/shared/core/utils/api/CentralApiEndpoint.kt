@@ -21,6 +21,7 @@ object CentralApiEndpoint {
     const val GUILD_MEDIA = "/v2/guilds/{guildId}/media"
     const val GUILD_MEDIA_ITEM = "/v2/guilds/{guildId}/media/{mediaId}"
     const val GUILD_ERRORS = "/v2/guilds/{guildId}/errors"
+    const val GUILD_INVITE = "/v2/guilds/{guildId}/invite"
     const val GUILD_SETTINGS = "/v2/guilds/{guildId}/settings"
     const val GUILD_SETTINGS_VC_CACHE = "/v2/guilds/{guildId}/settings/vcs/cache"
     const val GUILD_SETTINGS_PROFILE = "/v2/guilds/{guildId}/settings/profile"
