@@ -37,7 +37,7 @@ const mcp = 'http://localhost:19002/mcp';
 before(async () => {
   await new Promise<void>((resolve) => stub.listen(19001, resolve));
   server = spawn('npx', ['tsx', 'src/index.ts'], {
-    env: { ...process.env, MCP_PORT: '19002', MCP_MANAGEMENT_PORT: '19102', API_CENTRAL_URL: 'http://localhost:19001' },
+    env: { ...process.env, MCP_PORT: '19002', MCP_MANAGEMENT_PORT: '19102', API_CENTRAL_URL: 'http://localhost:19001', OPENAI_APPS_CHALLENGE: 'challenge-token' },
     stdio: 'pipe',
   });
   await waitFor(async () => (await fetch('http://localhost:19102/readyz')).status === 200);
@@ -74,6 +74,12 @@ test('no token is a 401 pointing at the resource metadata', async () => {
   const response = await rpc('tools/list', {});
   assert.equal(response.status, 401);
   assert.match(response.headers.get('www-authenticate') ?? '', /resource_metadata=/);
+});
+
+test('serves the OpenAI domain challenge without a token', async () => {
+  const response = await fetch('http://localhost:19002/.well-known/openai-apps-challenge');
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'challenge-token');
 });
 
 test('a token api-central rejects is a 401', async () => {
@@ -186,6 +192,7 @@ test('is live but not ready until api-central answers, and exits on SIGTERM', as
   await waitFor(async () => (await fetch('http://localhost:19103/healthz')).status === 200);
   assert.equal((await fetch('http://localhost:19103/readyz')).status, 503);
   assert.equal((await fetch('http://localhost:19003/mcp', { method: 'POST' })).status, 503);
+  assert.equal((await fetch('http://localhost:19003/.well-known/openai-apps-challenge')).status, 404);
   const exited = new Promise<number | null>((resolve) => starting.on('exit', resolve));
   // npx forwards the signal to the node process
   starting.kill('SIGTERM');

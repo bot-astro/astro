@@ -206,6 +206,9 @@ app.use(
 );
 app.use(contextStorage());
 app.use(corsPolicy);
+// OpenAI checks this token on the MCP hostname when the app is submitted to its directory
+const openaiChallenge = process.env.OPENAI_APPS_CHALLENGE;
+app.get('/.well-known/openai-apps-challenge', (c) => (openaiChallenge ? c.text(openaiChallenge) : c.notFound()));
 app.use(async (c, next) => {
   if (!metadataOptions) {
     return c.text('Starting', 503, { 'retry-after': '5' });
