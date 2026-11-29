@@ -27,13 +27,130 @@ Bugs found by that test and fixed in #68:
 - Standardized: the MCP server is served with Hono (CORS and request id middleware), logs with pino and caches introspections with lru-cache, instead of hand-rolled HTTP, logging and cache code.
 - From a code review: any `dryRun` value other than `false` is refused on endpoints without dry run (`dryRun=1` ran the real change), more non-public ranges blocked in the CIMD fetch, idempotency lock 10 minutes.
 
-Open:
+## Launch plan
 
-- License of `bot-astro/astro-mcp` (MIT in `plugin/LICENSE`, the main repo is AGPL-3.0).
-- Manual setup: `SENTRY_DSN` at `/mcp-server` (optional), Sentry project, Semaphore secrets `mcp-registry` and `astro-mcp-deploy-key`, GHCR pull access, `terraform apply` for the DNS record.
-- Order: merge #68, deploy api-central, push the first mcp-server image, merge infra#25, then Phase 4 in production with the real clients (Claude, ChatGPT, Cursor, VS Code).
-- Website translations of the new keys after the wording is confirmed, merge #53 only once `mcp.astro-bot.space` is live.
-- Phase 5 (registry key and TXT record, directory submissions, directory links in the AI agents guide) and Phase 6 alerts.
+Anthropic and OpenAI review the connector by using it, so it must run in production before the submissions: deploy, test it ourselves, publish to the MCP Registry, submit, keep it stable during review, then link and announce once listed.
+
+A Discord bot is allowed in both directories. What matters is that the server calls your own API, not someone else's: Anthropic "Your server must call your own first-party APIs … The MCP server domain should match your service", OpenAI 3.5.b refuses "unofficial connectors to third-party services, including pass-through intermediary software layers". Astro passes: the MCP server only calls api-central (`astro-bot.space`), the tools change Astro's configuration, Discord is only the login. Present it as "Astro" everywhere (name, description, icon), never as a "Discord connector" and without Discord's logo (Anthropic 1.F, OpenAI 1.1.b).
+
+Sources: [Anthropic review criteria](https://claude.com/docs/connectors/building/review-criteria), [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy), [Anthropic publish](https://claude.com/docs/directory/publish.md), [OpenAI app submission guidelines](https://developers.openai.com/apps-sdk/app-submission-guidelines), [OpenAI submission](https://developers.openai.com/apps-sdk/deploy/submission).
+
+Owner: **[claude]** can be done from this session (code, PRs, `gh`, `curl`, checks), **[you]** needs an account, a console or a decision. A step is done when its **Done when** holds, do not start the next stage before.
+
+### Stage A: finish the code (before merging anything)
+
+A1. **[claude]** `GET /.well-known/openai-apps-challenge` on the MCP server: returns `OPENAI_APPS_CHALLENGE` as `text/plain`, 404 when the env var is empty. Add the env var (empty) to the mcp-server manifest in infra#25, so the token can be set during the OpenAI submission without a release. Test in `server.test.ts`.
+Done when: tests pass, pushed to #68 and infra#25.
+
+A2. **[claude]** Re-check the tools against the directory rules: every tool has `readOnlyHint`, `destructiveHint` and `openWorldHint` (true today for the 23 tools, keep it true after A1), read and write tools are separate, no catch-all tool, descriptions say "Astro" and not "Discord connector".
+Done when: nothing to fix, or the fixes are in #68.
+
+A3. **[claude]** Update the PR descriptions: astro-bot.space#53 still mentions `/ai-assistants`, #68 and infra#25 list the challenge endpoint.
+
+A4. **[you]** Decisions:
+- License of `bot-astro/astro-mcp` (`plugin/LICENSE` is MIT, the main repo is AGPL-3.0). MIT is the usual choice for a plugin that only holds config and skills.
+- Wording of the new website texts in astro-bot.space#53. Once confirmed, **[claude]** syncs the keys to the other languages.
+
+Done when: both answered, translations pushed to #53.
+
+### Stage B: accounts and secrets (in parallel with A)
+
+B1. **[you]** Infisical `prod`, before api-central deploys (`CA__PUBLIC_URL` has no default, api-central does not start without it):
+- `/` (api-central): `CA__PUBLIC_URL=https://api.astro-bot.space`, `CA__MCP_RESOURCE_URL=https://mcp.astro-bot.space/mcp`
+- `/mcp-server`: create the path, `SENTRY_DSN` of a new Sentry project `mcp-server` (**[claude]** can create the project and DSN with the Sentry MCP).
+
+B2. **[you]** MCP Registry key, TXT record and Semaphore secret `mcp-registry`:
+```sh
+openssl genpkey -algorithm Ed25519 -out mcp-key.pem
+# TXT record at the apex of astro-bot.space in Cloudflare
+echo "v=MCPv1; k=ed25519; p=$(openssl pkey -in mcp-key.pem -pubout -outform DER | tail -c 32 | base64)"
+# MCP_REGISTRY_KEY for the Semaphore secret mcp-registry, store it in Infisical too
+openssl pkey -in mcp-key.pem -noout -text | grep -A3 "priv:" | tail -n +2 | tr -d ' :\n'
+```
+**[claude]** checks the commands against the registry docs first (still in preview) and the TXT record afterwards with `dig TXT astro-bot.space`.
+
+B3. **[you]** Deploy key: `ssh-keygen -t ed25519 -f ~/.ssh/astro_mcp_deploy_key`, public key as a deploy key **with write access** on `bot-astro/astro-mcp`, private key as Semaphore secret `astro-mcp-deploy-key` (file `~/.ssh/astro_mcp_deploy_key`).
+
+B4. **[you]** Start the slow account steps now, they can take days:
+- OpenAI organization verification (individual or business), submissions only come from verified developers.
+- A paid Claude plan (Pro is enough).
+- Re-read Discord's Developer Policy on sending Discord data to AI services (OpenAI 3.5.a).
+
+B5. **[you]** Reviewer test account: a Discord account without 2FA that manages a test server with Astro and premium. **[claude]** fills the server with sample generators, templates and an interface through the MCP server once it is live (E2). Discord can ask to verify a login from a new location: give reviewers the account email too or be ready to approve it.
+
+Done when: secrets in Infisical and Semaphore, TXT record resolves, verification submitted.
+
+### Stage C: deploy backend and infrastructure
+
+C1. **[you]** Merge bot-astro/astro#68. **[claude]** watches CI: api-central builds, `ghcr.io/bot-astro/mcp-server:<sha>`, `:<version>`, `:latest` are pushed.
+
+C2. **[you]** GHCR: give the `docker-registry` pull secret access to the new `mcp-server` package (package settings, Manage access).
+
+C3. **[you]** Merge bot-astro/infra#25, then `terraform apply` in `terraform/cloudflare` (`mcp` record). ArgoCD creates `mcp-server-astro` on `latest`; it stays unready until api-central serves the new metadata, that is expected. The Cloudflare-only api-central ingress goes live here, before api-central trusts `CF-Connecting-IP`.
+**[claude]** checks: `dig mcp.astro-bot.space`, the existing site and API still answer through Cloudflare.
+
+C4. **[you]** Promote **Deploy api-central to production**.
+**[claude]** checks: `curl https://api.astro-bot.space/.well-known/oauth-authorization-server` returns the metadata, the dashboard login still works, no new errors in Sentry.
+
+C5. **[you]** Promote **Deploy mcp-server to production** (pins the image sha in `infra`).
+**[claude]** checks: `curl -i https://mcp.astro-bot.space/mcp` returns 401 with `WWW-Authenticate`, `/.well-known/oauth-protected-resource` is correct, `/.well-known/openai-apps-challenge` returns 404 (token not set yet), both pods ready.
+
+Done when: all checks pass. Rollback at any point: revert the image tag in `infra`, api-central first is always safe.
+
+### Stage D: website
+
+D1. **[you]** Merge and deploy astro-bot.space#53: the consent page (`/authorize`), Connected apps, privacy and terms, AI agents guide.
+**[claude]** checks: `/authorize`, `/guides/ai-agents`, the privacy and terms sections are live.
+
+### Stage E: test in production, unannounced
+
+The URL works but is not listed anywhere.
+
+E1. **[you]** Add `https://mcp.astro-bot.space/mcp` in Claude (custom connector), ChatGPT (developer mode), Cursor and VS Code; **[claude]** does Claude Code. For each: Discord login, consent write and read only, a read, a write with `dryRun`, a real write, a delete.
+
+E2. **[claude]** In Claude Code against the reviewer test server: run the skill scenarios ("create a generator in category X", "why are channels not created") and every tool family, note where the agent fails. Fill the test server with sample data (B5).
+
+E3. Once: **[claude]** refresh after an hour, refresh token reuse revokes the grant; **[you]** disconnect from Connected apps cuts it, the guide's Cursor and VS Code install buttons work.
+
+E4. **[claude]** Fix what agents get wrong (descriptions in the api-central annotations, `just mcp-generate`, normal PR, deploy api-central then mcp-server). Bump `version` in `package.json`, `server.json`, `plugin.json`, `marketplace.json` for every release after the first. Repeat E1 to E4 until the scenarios pass.
+
+E5. **[claude]** Check pod memory and CPU in Grafana (`Astro MCP Server`), propose the change to `envs/astro/resources.yml` in `infra`.
+
+E6. **[claude]** Write the submission material in a doc for review: description, 3 example prompts (Anthropic), 5 positive and 3 negative test cases (OpenAI), reviewer instructions, support contact, privacy policy URL. **[you]** record the demo video (OpenAI), prepare the icon ("Astro", no Discord logo).
+
+Done when: all clients pass, the material is approved.
+
+### Stage F: publish and submit
+
+F1. **[you]** Promote **Publish MCP** (from `master`): `server.json` to the MCP Registry, plugin synced to `bot-astro/astro-mcp` with tag `v<version>`.
+**[claude]** checks: `https://registry.modelcontextprotocol.io/v0.1/servers/space.astro-bot%2Fastro/versions/<version>`, the repo has the plugin, the tag and the license, `/plugin marketplace add bot-astro/astro-mcp` works in Claude Code.
+
+F2. **[claude]** Right before submitting: the reviewer account logs in, the test server has premium and sample data, every example prompt works.
+
+F3. **[you]** Submit to the **Anthropic Connectors Directory** (claude.ai/directory/manage) with the material from E6.
+
+F4. **[you]** Submit to the **OpenAI app directory**. When the form gives the challenge token: set `OPENAI_APPS_CHALLENGE` in the infra manifest, **[claude]** opens the infra PR and checks `curl https://mcp.astro-bot.space/.well-known/openai-apps-challenge` returns it, then you continue the form.
+
+### Stage G: during review
+
+Reviewers test the production server, so until both are decided:
+
+- No breaking tool change (removed or renamed tool, new required argument), PATCH and MINOR releases only.
+- Do not touch the reviewer account, its test server or its premium.
+- **[claude]** once a week, or on request: Sentry for mcp-server errors, the reviewer flow still works.
+- **[you]** Answer reviewer questions. A rejection becomes a fix PR (E4), then resubmit.
+
+### Stage H: listed
+
+H1. **[claude]** Set `CLAUDE_DIRECTORY_URL` and `CHATGPT_DIRECTORY_URL` on the website (each as soon as its listing is live), PR; **[you]** merge and deploy.
+
+H2. **[claude]** Draft the announcement and changelog entry; **[you]** post them in the support server.
+
+H3. **[claude]** Sentry alerts on 5xx of the MCP server and on introspection failures (Sentry MCP), **[you]** approve.
+
+### Rollback
+
+Revert the image tag in `infra` (mcp-server or api-central). The MCP server keeps working with a newer api-central, never deploy the MCP server ahead of it. During review, a broken release is rolled back first and fixed after.
 
 ## Decisions
 
@@ -107,7 +224,7 @@ Website (`astro-bot.space` repo):
 - [x] api-central: add `springdoc-openapi-gradle-plugin`, `generateOpenApiDocs` writes `services/mcp-server/openapi.json`. Spring profile `openapi` that disables Discord, Chargebee and BigQuery startup calls.
 - [x] `justfile`: `mcp-generate` = `generateOpenApiDocs` + `npm run generate` + format.
 - [x] Semaphore drift check, on every branch when `services/api-central/`, `shared/` or `services/mcp-server/` change: start Mongo and Redis with `sem-service`, run `just mcp-generate`, `git diff --exit-code services/mcp-server`. A failure means "run `just mcp-generate` and commit".
-- [x] `npm test` fails if the generated set does not have the 22 tools.
+- [x] `npm test` fails if the generated set does not have the 23 tools.
 
 ## Phase 2: infrastructure (`infra` repo)
 
@@ -141,7 +258,7 @@ The production URL works but is not listed anywhere yet.
 ## Phase 5: publish
 
 - [ ] **MCP Registry** (in preview, check the docs again before publishing): domain namespace `space.astro-bot/*` proved with DNS. Generate an Ed25519 key pair, add the `v=MCPv1; k=ed25519; p=<public key>` TXT record at the apex of `astro-bot.space` in Cloudflare (not under a subdomain), store the private key in Infisical. Then run the "Publish MCP" promotion. Why not `io.github.bot-astro`: GitHub OIDC login only works from GitHub Actions (we use Semaphore), and the interactive `login github` cannot publish to an org namespace yet. A domain namespace also shows users the server is really ours, the registry does not check who owns the remote URL.
-- [ ] **Anthropic Connectors Directory** and **OpenAI app directory**: check the current requirements before submitting, expect at least OAuth, tool annotations (read only, destructive), a privacy policy, a support contact, a description with examples, and a test account. Prepare a Discord test account that manages a test server with Astro and premium, for the reviewers.
+- [ ] **Anthropic Connectors Directory** and **OpenAI app directory**: see "Launch plan", stages E and F.
 - [x] **Website** (`astro-bot.space`): an "AI agents" guide (`/guides/ai-agents`) with the URL, the prompt to paste in coding agents (they add the MCP server themselves), the Claude and ChatGPT connector steps, the Claude Code plugin and the Discord login. Add the Claude and ChatGPT directory links once listed.
 - [ ] Announce in the support server and the changelog.
 
