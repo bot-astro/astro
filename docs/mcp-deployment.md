@@ -10,7 +10,7 @@ Everything that can be done in code is in three PRs, nothing is deployed or publ
 |---|---|
 | bot-astro/astro#68 | MCP server, api-central OAuth and hardening, generation pipeline, CI/CD (Phases 0, 1, 3) |
 | bot-astro/infra#25 | Workload, ingress `mcp.astro-bot.space`, DNS record, Grafana dashboard (Phase 2, Phase 6 dashboard) |
-| bot-astro/astro-bot.space#53 | Privacy and terms, Connected apps page, AI assistants page (Phase 0 website, Phase 5 website) |
+| bot-astro/astro-bot.space#53 | Privacy and terms, Connected apps page, AI agents guide (Phase 0 website, Phase 5 website) |
 
 The public repo `bot-astro/astro-mcp` exists and is empty, the "Publish MCP" promotion fills it.
 
@@ -33,7 +33,7 @@ Open:
 - Manual setup: `SENTRY_DSN` at `/mcp-server` (optional), Sentry project, Semaphore secrets `mcp-registry` and `astro-mcp-deploy-key`, GHCR pull access, `terraform apply` for the DNS record.
 - Order: merge #68, deploy api-central, push the first mcp-server image, merge infra#25, then Phase 4 in production with the real clients (Claude, ChatGPT, Cursor, VS Code).
 - Website translations of the new keys after the wording is confirmed, merge #53 only once `mcp.astro-bot.space` is live.
-- Phase 5 (registry key and TXT record, directory submissions, directory links on the AI assistants page) and Phase 6 alerts.
+- Phase 5 (registry key and TXT record, directory submissions, directory links in the AI agents guide) and Phase 6 alerts.
 
 ## Decisions
 
@@ -142,7 +142,7 @@ The production URL works but is not listed anywhere yet.
 
 - [ ] **MCP Registry** (in preview, check the docs again before publishing): domain namespace `space.astro-bot/*` proved with DNS. Generate an Ed25519 key pair, add the `v=MCPv1; k=ed25519; p=<public key>` TXT record at the apex of `astro-bot.space` in Cloudflare (not under a subdomain), store the private key in Infisical. Then run the "Publish MCP" promotion. Why not `io.github.bot-astro`: GitHub OIDC login only works from GitHub Actions (we use Semaphore), and the interactive `login github` cannot publish to an org namespace yet. A domain namespace also shows users the server is really ours, the registry does not check who owns the remote URL.
 - [ ] **Anthropic Connectors Directory** and **OpenAI app directory**: check the current requirements before submitting, expect at least OAuth, tool annotations (read only, destructive), a privacy policy, a support contact, a description with examples, and a test account. Prepare a Discord test account that manages a test server with Astro and premium, for the reviewers.
-- [x] **Website** (`astro-bot.space`): an "AI assistants" page with the URL to paste, install links that each client supports (Cursor deeplink, VS Code `vscode:mcp/install` link, the Claude and ChatGPT directory pages once listed), the Claude Code command (`/plugin marketplace add bot-astro/astro-mcp`), and the skills for other agents. Check each link format in the client's docs when building the page.
+- [x] **Website** (`astro-bot.space`): an "AI agents" guide (`/guides/ai-agents`) with the URL, the prompt to paste in coding agents (they add the MCP server themselves), the Claude and ChatGPT connector steps, the Claude Code plugin and the Discord login. Add the Claude and ChatGPT directory links once listed.
 - [ ] Announce in the support server and the changelog.
 
 ## Phase 6: operate
@@ -163,4 +163,4 @@ The production URL works but is not listed anywhere yet.
 1. Phase 0 api-central (rate limit, grants, tests), Phase 0 MCP server, Phase 1, in parallel.
 2. Phase 2 and 3.
 3. Phase 4, fixes, Phase 4 again until the scenarios pass.
-4. Phase 5, then the website page last so it never links to something not yet listed.
+4. Phase 5, then the website guide last so it never links to something not yet listed.
