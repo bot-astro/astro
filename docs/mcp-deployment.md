@@ -2,9 +2,13 @@
 
 Plan to deploy the MCP server (`services/mcp-server`, see `mcp-server.md`) and publish it in the official connector directories, the MCP Registry and the website.
 
-## Status (2026-11-28)
+## Status (2026-11-30)
 
-Everything that can be done in code is in three PRs, nothing is deployed or published yet.
+Deployed to production on 2026-11-30 (stages A to D done, E partly), not published or submitted yet. #68, infra#25 and astro-bot.space#53 are merged.
+
+Incident during the deploy: infra#25 attached the `api-central-cloudflare-only` ipAllowList to the api-central ingress, and every request to `api.astro-bot.space` got 403 for about 15 minutes (09:22 to 09:37). Traefik does not see Cloudflare's address: proxy protocol is trusted only from `127.0.0.1` and the allow list sees an internal one. infra#26 detached the middleware (prod and staging), it stays defined in `apps/api-central/base`. Until Traefik gets the real client address (Hetzner load balancer proxy protocol plus `proxyProtocol.trustedIPs` for its network), a request that skips Cloudflare can set `CF-Connecting-IP` and dodge the anonymous per-IP rate limit; nothing else depends on it.
+
+Cloudflare's Browser Integrity Check (zone wide) answers 1010 to the `Python-urllib` user agent on every host, MCP and OAuth endpoints included. httpx, requests, Go, Java, Node and axios pass, so the MCP SDKs and the hosted clients are not affected; turn it off for `mcp.` and `api.` with a configuration rule if a client reports 403s.
 
 | PR | Content |
 |---|---|
@@ -54,39 +58,39 @@ Owner: **[claude]** can be done from this session (code, PRs, `gh`, `curl`, chec
 
 ### Stage C: deploy backend and infrastructure
 
-C1. **[you]** Merge bot-astro/astro#68. **[claude]** watches CI: api-central builds, `ghcr.io/bot-astro/mcp-server:<sha>`, `:<version>`, `:latest` are pushed.
+C1. [x] Merge bot-astro/astro#68. **[claude]** watches CI: api-central builds, `ghcr.io/bot-astro/mcp-server:<sha>`, `:<version>`, `:latest` are pushed.
 
-C2. **[you]** GHCR: give the `docker-registry` pull secret access to the new `mcp-server` package (package settings, Manage access).
+C2. [x] GHCR: not needed, the `docker-registry` pull secret could already pull `mcp-server`.
 
-C3. **[you]** Merge bot-astro/infra#25, then `terraform apply` in `terraform/cloudflare` (`mcp` record and the registry TXT record). ArgoCD creates `mcp-server-astro` on `latest`; it stays unready until api-central serves the new metadata, that is expected. The Cloudflare-only api-central ingress goes live here, before api-central trusts `CF-Connecting-IP`.
+C3. [x] Merge bot-astro/infra#25, then `terraform apply` in `terraform/cloudflare` (`mcp` record and the registry TXT record). ArgoCD creates `mcp-server-astro` on `latest`; it stays unready until api-central serves the new metadata, that is expected. The Cloudflare-only api-central ingress goes live here, before api-central trusts `CF-Connecting-IP`.
 **[claude]** checks: `dig mcp.astro-bot.space`, `dig TXT astro-bot.space`, the existing site and API still answer through Cloudflare.
 
-C4. **[you]** Promote **Deploy api-central to production**.
+C4. [x] Promote **Deploy api-central to production**.
 **[claude]** checks: `curl https://api.astro-bot.space/.well-known/oauth-authorization-server` returns the metadata, the dashboard login still works, no new errors in Sentry.
 
-C5. **[you]** Promote **Deploy mcp-server to production** (pins the image sha in `infra`).
+C5. [x] Promote **Deploy mcp-server to production** (pins the image sha in `infra`).
 **[claude]** checks: `curl -i https://mcp.astro-bot.space/mcp` returns 401 with `WWW-Authenticate`, `/.well-known/oauth-protected-resource` is correct, `/.well-known/openai-apps-challenge` returns 404 (token not set yet), both pods ready.
 
 Done when: all checks pass. Rollback at any point: revert the image tag in `infra`, api-central first is always safe.
 
 ### Stage D: website
 
-D1. **[you]** Merge and deploy astro-bot.space#53: the consent page (`/authorize`), Connected apps, privacy and terms, AI agents guide.
+D1. [x] Merge and deploy astro-bot.space#53: the consent page (`/authorize`), Connected apps, privacy and terms, AI agents guide.
 **[claude]** checks: `/authorize`, `/guides/ai-agents`, the privacy and terms sections are live.
 
 ### Stage E: test in production, unannounced
 
 The URL works but is not listed anywhere.
 
-E1. **[you]** Add `https://mcp.astro-bot.space/mcp` in Claude (custom connector), ChatGPT (developer mode), Cursor and VS Code; **[claude]** does Claude Code. For each: Discord login, consent write and read only, a read, a write with `dryRun`, a real write, a delete.
+E1. Claude Code client (its CIMD client id and loopback redirect) passed on 2026-11-30: Discord login, consent with write and with read only (7 read tools listed, write tools absent), every tool family (reads, create, update with `dryRun` then real, delete, error log, invite link, 403 on a guild not managed). **[you]** Add `https://mcp.astro-bot.space/mcp` in Claude (custom connector, the browser extension cannot open Claude's settings), ChatGPT (developer mode, not logged in in the test browser), Cursor and VS Code. For each: Discord login, consent write and read only, a read, a write with `dryRun`, a real write, a delete.
 
-E2. **[claude]** In Claude Code against the reviewer test server: run the skill scenarios ("create a generator in category X", "why are channels not created") and every tool family, note where the agent fails. Fill the test server with sample data (B5).
+E2. [x] Test server "Astro Bot MCP Test" filled through the MCP server: generator `➕ Join to create` (`{nickname}'s channel`, limit 5), interface in #general, template `Gaming squad`. It has no voice category or extra roles, the review test cases are written for what it has.
 
-E3. Once: **[claude]** refresh after an hour, refresh token reuse revokes the grant; **[you]** disconnect from Connected apps cuts it, the guide's Cursor and VS Code install buttons work.
+E3. [x] Refresh rotates the refresh token, reusing an old one returns `invalid_grant` and revokes the grant (access and newest refresh token dead), disconnecting from Connected apps cuts the token (HTTP 401 with `WWW-Authenticate` once the 30 s introspection cache of each pod expires). **[you]** the guide's Cursor and VS Code install buttons.
 
 E4. **[claude]** Fix what agents get wrong (descriptions in the api-central annotations, `just mcp-generate`, normal PR, deploy api-central then mcp-server). Bump `version` in `package.json`, `server.json`, `plugin/.claude-plugin/plugin.json`, `marketplace.json` and `openai/plugin.json` for every release after the first (CI fails when they differ). Repeat E1 to E4 until the scenarios pass.
 
-E5. **[claude]** Check pod memory and CPU in Grafana (`Astro MCP Server`), propose the change to `envs/astro/resources.yml` in `infra`.
+E5. [x] mcp-server pods use about 60 MiB of the 192 MiB limit and under 5m CPU at rest, no change for now; check again once there is real traffic. No new Sentry issues after the deploy.
 
 E6. Submission material, drafted: `docs/mcp-listing.md` (Anthropic listing, example prompts, reviewer instructions) and `services/mcp-server/openai/plugin.json` (OpenAI listing, 5 positive and 3 negative test cases, release notes), icon `openai/assets/logo.png`. **[you]** review the texts, record the demo video (OpenAI) and add its URL to `openai/plugin.json`, store the reviewer credentials in Infisical prod `/ci`.
 
