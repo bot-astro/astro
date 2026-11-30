@@ -12,12 +12,13 @@ object AuthScope {
 
     /**
      * @param requested the space separated `scope` parameter of the authorization request
-     * @return the scopes to grant (read only when none is requested), or null if a scope is unknown
+     * @return the scopes to grant (all of them when none is requested, the consent page can still grant read only), or
+     * null if a scope is unknown
      */
     fun parse(requested: String?): List<String>? {
         val scopes = requested?.split(' ')?.filter { it.isNotEmpty() }.orEmpty()
         if (scopes.any { it !in ALL }) return null
-        if (scopes.isEmpty()) return listOf(GUILDS_READ)
+        if (scopes.isEmpty()) return ALL
         return ALL.filter { it in scopes || (it == GUILDS_READ && GUILDS_WRITE in scopes) }
     }
 }

@@ -74,6 +74,7 @@ test('no token is a 401 pointing at the resource metadata', async () => {
   const response = await rpc('tools/list', {});
   assert.equal(response.status, 401);
   assert.match(response.headers.get('www-authenticate') ?? '', /resource_metadata=/);
+  assert.match(response.headers.get('www-authenticate') ?? '', /scope="guilds:read guilds:write"/);
 });
 
 test('serves the OpenAI domain challenge without a token', async () => {
