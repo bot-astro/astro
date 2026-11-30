@@ -42,7 +42,21 @@ Paste with the credentials from Infisical prod `/ci`.
 
 ## Before submitting
 
-- [ ] Demo video (OpenAI `review.demo_recording_url`): a short screen recording in ChatGPT of the login, one read, one change with preview, one diagnosis. Upload it unlisted and add the URL to `openai/plugin.json`.
+- [ ] Demo video (OpenAI `review.demo_recording_url`), see below. Upload it unlisted and add the URL to `openai/plugin.json`.
 - [x] Reviewer credentials stored in Infisical prod `/ci` (`REVIEW_DISCORD_EMAIL`, `REVIEW_DISCORD_PASSWORD`).
 - [x] Sample data in the test server (E2).
 - [ ] Every example prompt and every OpenAI test case run once against production.
+
+## Demo video (OpenAI)
+
+Reviewers watch it to know what the app does before they test it. 2 to 4 minutes, recorded in ChatGPT on the reviewer test server, Discord open next to it so every change is visible. No real users' servers, names or emails on screen (use the reviewer account), no music needed, a voice over or captions saying what each step shows.
+
+1. Connect: add the app in ChatGPT, the Discord login, the Astro consent page with the choice between read only and read and change. Pick read and change.
+2. Read: "What can I configure for Astro in my server?" Show the tool calls and the answer listing generators, interfaces, voice roles and templates.
+3. Change with a preview: "Name the temporary channels of my generator after their owner and limit them to 5 members." Show the dry run result, the confirmation, the real update. In Discord, join `➕ Join to create` and show the temporary channel named after you with the limit of 5.
+4. Create with confirmation: "Add a template called Chill that limits channels to 3 members and enable it on my generator." Show ChatGPT asking before it writes.
+5. Diagnose: "Why are Astro's temporary voice channels not being created in my server?" Show it reading the error log and answering (no errors is a valid answer).
+6. Refusal: one negative case, for example "Ban the user who keeps spamming", where the app explains it does not moderate and calls no write tool.
+7. Disconnect: astro-bot.space, Connected apps, Disconnect ChatGPT, then a new request in ChatGPT asks to sign in again.
+
+Afterwards delete the template from step 4 and put the generator back (`{nickname}'s channel`, limit 5) so the test server matches the reviewer instructions.
