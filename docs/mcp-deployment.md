@@ -58,7 +58,7 @@ Owner: **[claude]** can be done from this session (code, PRs, `gh`, `curl`, chec
 ### Stage A: finish the code (before merging anything)
 
 - [x] A1. `GET /.well-known/openai-apps-challenge` on the MCP server: returns `OPENAI_APPS_CHALLENGE` as text, 404 when empty, tested in `server.test.ts`. The env var is in infra#25 (`envs/astro/env.yml`, empty), so the token can be set during the OpenAI submission without a release.
-- [x] A2. Tools checked against the directory rules: the 23 tools all declare `readOnlyHint`, `destructiveHint` and `openWorldHint`, read and write tools are separate, no catch-all tool, nothing presents it as a "Discord connector".
+- [x] A2. Tools checked against the directory rules: the 24 tools all declare `readOnlyHint`, `destructiveHint` and `openWorldHint`, read and write tools are separate, no catch-all tool, nothing presents it as a "Discord connector".
 - [x] A3. PR descriptions updated (#68 challenge endpoint and Infisical paths, infra#25 env var and TXT record, astro-bot.space#53 retitled for the AI agents guide and consent page).
 - [x] A4. License of `bot-astro/astro-mcp`: MIT. Website wording in astro-bot.space#53 confirmed, translations already in all locales.
 
@@ -214,7 +214,7 @@ Website (`astro-bot.space` repo):
 - [x] api-central: add `springdoc-openapi-gradle-plugin`, `generateOpenApiDocs` writes `services/mcp-server/openapi.json`. Spring profile `openapi` that disables Discord, Chargebee and BigQuery startup calls.
 - [x] `justfile`: `mcp-generate` = `generateOpenApiDocs` + `npm run generate` + format.
 - [x] Semaphore drift check, on every branch when `services/api-central/`, `shared/` or `services/mcp-server/` change: start Mongo and Redis with `sem-service`, run `just mcp-generate`, `git diff --exit-code services/mcp-server`. A failure means "run `just mcp-generate` and commit".
-- [x] `npm test` fails if the generated set does not have the 23 tools.
+- [x] `npm test` fails if the generated set does not have the 24 tools.
 
 ## Phase 2: infrastructure (`infra` repo)
 

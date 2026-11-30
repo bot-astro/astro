@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "astro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
   "author": {
     "name": "Astro",
@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "Astro",
         "shortDescription": "Set up your Astro Discord bot",
-        "longDescription": "Astro is a Discord bot that creates temporary voice channels and gives roles when members join voice channels. This app lets you set up Astro in the Discord servers you manage by describing what you want: create generators (voice channels members join to get their own temporary channel), change how those channels are named, sized, placed and who can join, add control buttons for channel owners, give roles on voice join, save templates, and change the bot's language and profile. It can also read Astro's error log to explain why channels are not created and how to fix it. Every change is made through Astro's own API, with your Discord login and only in servers where you have the Manage Server permission. Large changes can be previewed before they are saved.",
+        "longDescription": "Astro is a Discord bot that creates temporary voice channels and gives roles when members join voice channels. This app lets you set up Astro in the Discord servers you manage by describing what you want: run the same quick setup as /setup, create generators (voice channels members join to get their own temporary channel), change how those channels are named, sized, placed and who can join, add control buttons for channel owners, give roles on voice join, save templates, and change the bot's language and profile. It can also read Astro's error log to explain why channels are not created and how to fix it. Every change is made through Astro's own API, with your Discord login and only in servers where you have the Manage Server permission. Large changes can be previewed before they are saved.",
         "developerName": "Astro",
         "category": "Productivity",
         "capabilities": [
@@ -96,7 +96,7 @@
         }
       },
       "publication": {
-        "release_notes": "First release: configure generators, interfaces, voice roles, templates and the bot profile, and diagnose configuration errors."
+        "release_notes": "First release: set up Astro in one step like /setup, configure generators, interfaces, voice roles, templates and the bot profile, and diagnose configuration errors."
       }
     }
   }

@@ -128,7 +128,7 @@ test('answers the CORS preflight and exposes the headers to browsers', async () 
 
 test('lists only the exposed tools', async () => {
   const { names, size } = await listTools('good');
-  assert.equal(names.length, 23);
+  assert.equal(names.length, 24);
   assert.ok(names.includes('guilds_settings_get'));
   assert.ok(!names.some((name) => /^(billing|auth|guilds_premium|guilds_media)_|getSelf/.test(name)));
   console.log(`tools/list is ${size} bytes`);
