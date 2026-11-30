@@ -4,9 +4,23 @@ Plan to deploy the MCP server (`services/mcp-server`, see `mcp-server.md`) and p
 
 ## Status (2026-11-30)
 
-Deployed to production on 2026-11-30 (stages A to D done, E partly), not published or submitted yet. #68, infra#25 and astro-bot.space#53 are merged.
+Deployed to production and published to the MCP Registry on 2026-11-30 (`space.astro-bot/astro` 1.0.0, plugin in `bot-astro/astro-mcp` tag `v1.0.0`). Not submitted to the directories yet. #68, #72, infra#25 and astro-bot.space#53 are merged.
 
-Incident during the deploy: infra#25 attached the `api-central-cloudflare-only` ipAllowList to the api-central ingress, and every request to `api.astro-bot.space` got 403 for about 15 minutes (09:22 to 09:37). Traefik does not see Cloudflare's address: proxy protocol is trusted only from `127.0.0.1` and the allow list sees an internal one. infra#26 detached the middleware (prod and staging), it stays defined in `apps/api-central/base`. Until Traefik gets the real client address (Hetzner load balancer proxy protocol plus `proxyProtocol.trustedIPs` for its network), a request that skips Cloudflare can set `CF-Connecting-IP` and dodge the anonymous per-IP rate limit; nothing else depends on it.
+### Incident: api-central 403 (2026-11-30, 09:22 to 09:37)
+
+infra#25 attached the `api-central-cloudflare-only` ipAllowList (Cloudflare's IPv4 ranges) to the api-central ingress, and every request to `api.astro-bot.space` got Traefik's `403 Forbidden` for about 15 minutes: the API, the dashboard and MCP logins. infra#26 detached the middleware on prod and staging, it stays defined in `apps/api-central/base`.
+
+Root cause not confirmed. The setup should work: the Hetzner load balancer sends proxy protocol (`load-balancer.hetzner.cloud/uses-proxyprotocol: "true"`) and Traefik trusts it from `127.0.0.1/32,10.0.0.0/8` (`k8s-resources/traefik/values.yaml` in `Giuliopime/gport`), so the client address Traefik matches should be Cloudflare's. It is not: the allow list refused every request, and gport#9/#10 hit the same thing on 2026-11-24 (trusting Cloudflare's ranges for `X-Forwarded-For` did not keep the client ip, so forwarded headers went to `insecure`). Nothing logs that address today (no Traefik access logs, api-central does not log the client ip). Likely causes: the load balancer does not actually send proxy protocol to the node ports, or Traefik's client address is the node or load balancer `10.x` address.
+
+Impact until fixed: api-central takes the client ip from `CF-Connecting-IP`, which a request that skips Cloudflare (straight to the load balancer IP) can forge. It only feeds the anonymous per-IP rate limit, authenticated requests are limited per user.
+
+Fix, in order, each a draft PR:
+
+1. Giuliopime/gport#11: Traefik JSON access logs for 4xx/5xx only, keeping `ClientHost`, `X-Forwarded-For`, `X-Real-Ip`, `Cf-Connecting-Ip`. Then `curl https://api.astro-bot.space/v2/auth/grants` (401) and read `ClientHost` in `kubectl -n traefik logs deploy/traefik`. A Cloudflare address means the allow list works; a `10.x` one means proxy protocol does not reach Traefik, check the load balancer's service settings in the Hetzner console and the Traefik entrypoint. Drop the access logs once done, they hold client IPs.
+2. bot-astro/infra#27: reattach on staging only, check `api-staging` answers 200 through Cloudflare and 403 straight to the load balancer.
+3. bot-astro/infra#28 (stacked on #27): reattach on prod, `curl` the metadata right after the sync, revert on any 403.
+
+If proxy protocol cannot be made reliable, the alternative that does not depend on addresses is Cloudflare Authenticated Origin Pulls (mTLS from Cloudflare to the origin, a Traefik `TLSOption` with Cloudflare's origin pull CA on the api hostnames).
 
 Cloudflare's Browser Integrity Check (zone wide) answers 1010 to the `Python-urllib` user agent on every host, MCP and OAuth endpoints included. httpx, requests, Go, Java, Node and axios pass, so the MCP SDKs and the hosted clients are not affected; turn it off for `mcp.` and `api.` with a configuration rule if a client reports 403s.
 
@@ -98,7 +112,7 @@ Done when: all clients pass, the material is approved.
 
 ### Stage F: publish and submit
 
-F1. **[you]** Promote **Publish MCP** (from `master`): `server.json` to the MCP Registry, plugin synced to `bot-astro/astro-mcp` with tag `v<version>`.
+F1. [x] Promote **Publish MCP** (from `master`): `server.json` to the MCP Registry, plugin synced to `bot-astro/astro-mcp` with tag `v<version>`.
 **[claude]** checks: `https://registry.modelcontextprotocol.io/v0.1/servers/space.astro-bot%2Fastro/versions/<version>`, the repo has the plugin, the tag and the license, `/plugin marketplace add bot-astro/astro-mcp` works in Claude Code.
 
 F2. **[claude]** Right before submitting: the reviewer account logs in, the test server has premium and sample data, every example prompt works.
@@ -233,7 +247,7 @@ The production URL works but is not listed anywhere yet.
 
 ## Phase 5: publish
 
-- [ ] **MCP Registry** (in preview, check the docs again before publishing): domain namespace `space.astro-bot/*` proved with DNS. Generate an Ed25519 key pair, add the `v=MCPv1; k=ed25519; p=<public key>` TXT record at the apex of `astro-bot.space` in Cloudflare (not under a subdomain), store the private key in Infisical. Then run the "Publish MCP" promotion. Why not `io.github.bot-astro`: GitHub OIDC login only works from GitHub Actions (we use Semaphore), and the interactive `login github` cannot publish to an org namespace yet. A domain namespace also shows users the server is really ours, the registry does not check who owns the remote URL.
+- [x] **MCP Registry** (published 2026-11-30, 1.0.0 active): domain namespace `space.astro-bot/*` proved with DNS. Generate an Ed25519 key pair, add the `v=MCPv1; k=ed25519; p=<public key>` TXT record at the apex of `astro-bot.space` in Cloudflare (not under a subdomain), store the private key in Infisical. Then run the "Publish MCP" promotion. Why not `io.github.bot-astro`: GitHub OIDC login only works from GitHub Actions (we use Semaphore), and the interactive `login github` cannot publish to an org namespace yet. A domain namespace also shows users the server is really ours, the registry does not check who owns the remote URL.
 - [ ] **Anthropic Connectors Directory** and **OpenAI app directory**: see "Launch plan", stages E and F.
 - [x] **Website** (`astro-bot.space`): an "AI agents" guide (`/guides/ai-agents`) with the URL, the prompt to paste in coding agents (they add the MCP server themselves), the Claude and ChatGPT connector steps, the Claude Code plugin and the Discord login. Add the Claude and ChatGPT directory links once listed.
 - [ ] Announce in the support server and the changelog.
