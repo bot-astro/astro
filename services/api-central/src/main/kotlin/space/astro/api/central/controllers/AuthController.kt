@@ -365,6 +365,8 @@ class AuthController(
                 val scopes =
                     if (body.scopes == null) {
                         request.scopes
+                    } else if (body.scopes.isEmpty()) {
+                        listOf(AuthScope.GUILDS_READ)
                     } else {
                         AuthScope.parse(body.scopes.joinToString(" "))?.takeIf { request.scopes.containsAll(it) }
                             ?: throw ABadRequestException("Grant only some of the requested scopes", param = "scopes")

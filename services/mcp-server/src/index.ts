@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { serve } from '@hono/node-server';
 import {
+  bearerAuthChallengeResponse,
   createMcpHandler,
   getOAuthProtectedResourceMetadataUrl,
   McpServer,
@@ -8,7 +9,7 @@ import {
   OAuthErrorCode,
   type OAuthMetadata,
   oauthMetadataResponse,
-  requireBearerAuth,
+  verifyBearerToken,
 } from '@modelcontextprotocol/server';
 import { Hono } from 'hono';
 import { contextStorage } from 'hono/context-storage';
@@ -116,7 +117,7 @@ async function introspect(token: string): Promise<Introspection> {
 }
 
 // api-central owns the tokens (opaque, hashed in Redis), so the check is asking it with token introspection (RFC 7662)
-const gate = requireBearerAuth({
+const bearerAuth = {
   resourceMetadataUrl: metadataUrl,
   requiredScopes: ['guilds:read'],
   verifier: {
@@ -138,7 +139,9 @@ const gate = requireBearerAuth({
       };
     },
   },
-});
+};
+// clients request the scope of the 401 challenge, so it names write too while a read only token is still accepted
+const challengeScopes = { resourceMetadataUrl: metadataUrl, requiredScopes: metadataBase.scopesSupported };
 
 // browser based clients call the MCP endpoint and its metadata from any origin, the token is in a header and not a cookie
 const corsPolicy = cors({
@@ -216,10 +219,15 @@ app.use(async (c, next) => {
   return oauthMetadataResponse(c.req.raw, metadataOptions) ?? next();
 });
 app.all(resourcePath, async (c) => {
-  const auth = await gate(c.req.raw);
-  if (auth instanceof Response) {
+  let auth;
+  try {
+    auth = await verifyBearerToken(c.req.header('authorization')?.split(',')[0] || undefined, bearerAuth);
+  } catch (error) {
+    const challenge = bearerAuthChallengeResponse(error, challengeScopes);
     // the SDK answers server_error with a 500, a 503 tells the client to retry later with the same token
-    return auth.status === 500 ? new Response(auth.body, { status: 503, headers: { ...Object.fromEntries(auth.headers), 'retry-after': '5' } }) : auth;
+    return challenge.status === 500
+      ? new Response(challenge.body, { status: 503, headers: { ...Object.fromEntries(challenge.headers), 'retry-after': '5' } })
+      : challenge;
   }
   return handler.fetch(c.req.raw, { authInfo: auth });
 });
