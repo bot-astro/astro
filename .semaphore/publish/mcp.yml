@@ -16,6 +16,7 @@ global_job_config:
       - '[ "$(jq -r .version services/mcp-server/server.json)" = "$VERSION" ] || (echo "server.json version differs from package.json $VERSION" && exit 1)'
       - '[ "$(jq -r .version services/mcp-server/plugin/.claude-plugin/plugin.json)" = "$VERSION" ] || (echo "plugin.json version differs from package.json $VERSION" && exit 1)'
       - '[ "$(jq -r ".plugins[0].version" services/mcp-server/plugin/.claude-plugin/marketplace.json)" = "$VERSION" ] || (echo "marketplace.json version differs from package.json $VERSION" && exit 1)'
+      - '[ "$(jq -r .version services/mcp-server/openai/plugin.json)" = "$VERSION" ] || (echo "openai/plugin.json version differs from package.json $VERSION" && exit 1)'
 
 blocks:
   - name: Publish to the MCP Registry

@@ -84,11 +84,11 @@ E2. **[claude]** In Claude Code against the reviewer test server: run the skill 
 
 E3. Once: **[claude]** refresh after an hour, refresh token reuse revokes the grant; **[you]** disconnect from Connected apps cuts it, the guide's Cursor and VS Code install buttons work.
 
-E4. **[claude]** Fix what agents get wrong (descriptions in the api-central annotations, `just mcp-generate`, normal PR, deploy api-central then mcp-server). Bump `version` in `package.json`, `server.json`, `plugin.json`, `marketplace.json` for every release after the first. Repeat E1 to E4 until the scenarios pass.
+E4. **[claude]** Fix what agents get wrong (descriptions in the api-central annotations, `just mcp-generate`, normal PR, deploy api-central then mcp-server). Bump `version` in `package.json`, `server.json`, `plugin/.claude-plugin/plugin.json`, `marketplace.json` and `openai/plugin.json` for every release after the first (CI fails when they differ). Repeat E1 to E4 until the scenarios pass.
 
 E5. **[claude]** Check pod memory and CPU in Grafana (`Astro MCP Server`), propose the change to `envs/astro/resources.yml` in `infra`.
 
-E6. **[claude]** Write the submission material in a doc for review: description, 3 example prompts (Anthropic), 5 positive and 3 negative test cases (OpenAI), reviewer instructions, support contact, privacy policy URL. **[you]** record the demo video (OpenAI), prepare the icon ("Astro", no Discord logo).
+E6. Submission material, drafted: `docs/mcp-listing.md` (Anthropic listing, example prompts, reviewer instructions) and `services/mcp-server/openai/plugin.json` (OpenAI listing, 5 positive and 3 negative test cases, release notes), icon `openai/assets/logo.png`. **[you]** review the texts, record the demo video (OpenAI) and add its URL to `openai/plugin.json`, store the reviewer credentials in Infisical prod `/ci`.
 
 Done when: all clients pass, the material is approved.
 
@@ -101,7 +101,7 @@ F2. **[claude]** Right before submitting: the reviewer account logs in, the test
 
 F3. **[you]** Submit to the **Anthropic Connectors Directory** (claude.ai/directory/manage) with the material from E6.
 
-F4. **[you]** Submit to the **OpenAI app directory** at [platform.openai.com/plugins](https://platform.openai.com/plugins) ("Upload new or existing plugin", "With MCP"). OpenAI now calls apps "plugins" and takes a plugin ZIP with an `mcp.json`; OAuth client settings come from it. **[claude]** before E: read the [submission docs](https://developers.openai.com/apps-sdk/deploy/submission) in full, build the ZIP, and check ChatGPT works with our OAuth (CIMD, no client secret) or whether it needs a pre-registered client. The form also asks for website, support, privacy and terms URLs, a square icon (48 px or more), reviewer credentials, 5 positive and 3 negative test cases, a video URL and release notes. When the form gives the challenge token: set `OPENAI_APPS_CHALLENGE` in the infra manifest, **[claude]** opens the infra PR and checks `curl https://mcp.astro-bot.space/.well-known/openai-apps-challenge` returns it, then you continue the form.
+F4. **[you]** Submit to the **OpenAI app directory** at [platform.openai.com/plugins](https://platform.openai.com/plugins) ("Upload new or existing plugin", "With MCP"). OpenAI now calls apps "plugins" and takes a plugin ZIP with an `mcp.json`; OAuth client settings come from it. Upload `services/mcp-server/build/astro-openai.zip` from `just mcp-openai-zip` (`openai/` + the shared skills, `mcp.json` with `client.mode: "cimd"`). Checked against the docs: ChatGPT supports CIMD with public clients, and since api-central returns `iss` in authorization responses (RFC 9207) ChatGPT uses its stable redirect `https://chatgpt.com/connector_platform_oauth_redirect`. Claude also picks CIMD from our metadata, callback `https://claude.ai/api/mcp/auth_callback`. Neither needs a client id, secret or DCR. The form also asks for website, support, privacy and terms URLs, a square icon (48 px or more), reviewer credentials, 5 positive and 3 negative test cases, a video URL and release notes. When the form gives the challenge token: set `OPENAI_APPS_CHALLENGE` in the infra manifest, **[claude]** opens the infra PR and checks `curl https://mcp.astro-bot.space/.well-known/openai-apps-challenge` returns it, then you continue the form.
 
 ### Stage G: during review
 

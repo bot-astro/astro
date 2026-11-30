@@ -34,6 +34,12 @@ mcp-generate:
     ./gradlew --console=plain :services:api-central:generateOpenApiDocs
     cd services/mcp-server && npm run generate
 
+# package the ChatGPT plugin (openai/ plus the shared skills) as services/mcp-server/build/astro-openai.zip for the OpenAI dashboard
+mcp-openai-zip:
+    cd services/mcp-server && rm -rf build/openai build/astro-openai.zip && mkdir -p build/openai \
+        && cp -R openai/. build/openai/ && cp -R plugin/skills build/openai/skills \
+        && cd build/openai && zip -qr ../astro-openai.zip . && echo "services/mcp-server/build/astro-openai.zip"
+
 
 # --- docker compose (mongo, redis + ui tools) ---
 

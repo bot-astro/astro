@@ -184,6 +184,7 @@ blocks:
             - '[ "$(jq -r .version server.json)" = "$VERSION" ] || (echo "server.json version differs from package.json $VERSION" && exit 1)'
             - '[ "$(jq -r .version plugin/.claude-plugin/plugin.json)" = "$VERSION" ] || (echo "plugin.json version differs from package.json $VERSION" && exit 1)'
             - '[ "$(jq -r ".plugins[0].version" plugin/.claude-plugin/marketplace.json)" = "$VERSION" ] || (echo "marketplace.json version differs from package.json $VERSION" && exit 1)'
+            - '[ "$(jq -r .version openai/plugin.json)" = "$VERSION" ] || (echo "openai/plugin.json version differs from package.json $VERSION" && exit 1)'
             - echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
             - docker buildx build --push -t ghcr.io/$GHCR_ORGANIZATION/mcp-server:$SEMAPHORE_GIT_SHA -t ghcr.io/$GHCR_ORGANIZATION/mcp-server:$VERSION -t ghcr.io/$GHCR_ORGANIZATION/mcp-server:latest .
       epilogue:
