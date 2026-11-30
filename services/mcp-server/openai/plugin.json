@@ -3,11 +3,21 @@
   "name": "astro",
   "version": "1.0.0",
   "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
-  "author": { "name": "Astro", "email": "hi@astro-bot.space", "url": "https://astro-bot.space" },
+  "author": {
+    "name": "Astro",
+    "email": "hi@astro-bot.space",
+    "url": "https://astro-bot.space"
+  },
   "homepage": "https://astro-bot.space/guides/ai-agents",
   "repository": "https://github.com/bot-astro/astro-mcp",
   "license": "MIT",
-  "keywords": ["discord", "voice channels", "temporary voice channels", "voice roles", "community"],
+  "keywords": [
+    "discord",
+    "voice channels",
+    "temporary voice channels",
+    "voice roles",
+    "community"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -46,9 +56,9 @@
             },
             {
               "description": "Create a temporary voice channel generator",
-              "prompt": "Create a generator called Join to create in my server's Voice category.",
-              "tools_triggered": "discord_guilds_list, discord_guilds_listChannels, guilds_generators_create",
-              "expected_behavior": "Finds the Voice category, asks for confirmation because a real voice channel is created, then creates the generator and confirms it is in the settings it returns."
+              "prompt": "Create a generator called Join to create in my Astro Bot MCP Test server.",
+              "tools_triggered": "discord_guilds_list, guilds_generators_create",
+              "expected_behavior": "Finds the server, asks for confirmation because a real voice channel is created, then creates the generator and confirms it is in the settings it returns."
             },
             {
               "description": "Change the settings of an existing generator",
@@ -57,10 +67,10 @@
               "expected_behavior": "Reads the generator, updates only the name and user limit (optionally previewing with dryRun first) and shows the new values."
             },
             {
-              "description": "Give a role on voice join",
-              "prompt": "Give the Gaming role to members while they are in the Gaming voice channel.",
-              "tools_triggered": "discord_guilds_listChannels, discord_guilds_listRoles, guilds_connections_create",
-              "expected_behavior": "Finds the channel and role ids by name, creates a voice role that gives the role on join and removes it on leave, and confirms it."
+              "description": "Create a template",
+              "prompt": "Add a template called Chill that limits channels to 3 members and enable it on my generator.",
+              "tools_triggered": "guilds_settings_get, guilds_templates_create",
+              "expected_behavior": "Reads the generator id, creates the template with a user limit of 3 enabled on that generator, and confirms it."
             },
             {
               "description": "Diagnose why channels are not created",

@@ -30,19 +30,19 @@ Submit at claude.ai/directory/manage.
 
 ### Use cases and example prompts
 
-1. **Set up temporary voice channels**: "Create a generator called Join to create in my server's Voice category, and name the temporary channels after their owner."
-2. **Give roles on voice join**: "Give the Gaming role to members while they are in the Gaming voice channel."
+1. **Set up temporary voice channels**: "Create a generator called Join to create in my server, and name the temporary channels after their owner."
+2. **Save channel presets**: "Add a template called Chill that limits channels to 3 members and enable it on my generator."
 3. **Diagnose**: "Why are Astro's temporary voice channels not being created in my server?"
 
 ## Reviewer instructions (both directories)
 
 Paste with the credentials from Infisical prod `/ci`.
 
-> Log in with the Discord test account below when the connector asks you to sign in, then allow "Read and change". The account manages the test server `1576734108988608512`, which has Astro and premium, with sample generators, an interface, a voice role and a template. Try the example prompts above on that server. Creating a generator creates a real voice channel in the test server, deleting it removes it, that is expected. If Discord asks to confirm a login from a new location, write to hi@astro-bot.space and we approve it within the day.
+> Log in with the Discord test account below when the connector asks you to sign in, then allow "Read and change". The account manages the test server `1576734108988608512`, "Astro Bot MCP Test", which has Astro and premium, a generator (`➕ Join to create`), an interface in #general and a template (`Gaming squad`). Try the example prompts above on that server. Creating a generator creates a real voice channel in the test server, deleting it removes it, that is expected. If Discord asks to confirm a login from a new location, write to hi@astro-bot.space and we approve it within the day.
 
 ## Before submitting
 
 - [ ] Demo video (OpenAI `review.demo_recording_url`): a short screen recording in ChatGPT of the login, one read, one change with preview, one diagnosis. Upload it unlisted and add the URL to `openai/plugin.json`.
-- [ ] Reviewer credentials stored in Infisical prod `/ci` (`REVIEW_DISCORD_EMAIL`, `REVIEW_DISCORD_PASSWORD`).
-- [ ] Sample data in the test server (E2).
+- [x] Reviewer credentials stored in Infisical prod `/ci` (`REVIEW_DISCORD_EMAIL`, `REVIEW_DISCORD_PASSWORD`).
+- [x] Sample data in the test server (E2).
 - [ ] Every example prompt and every OpenAI test case run once against production.
