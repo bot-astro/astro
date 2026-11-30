@@ -1,8 +1,6 @@
 # Astro
 
-## Workflow
-
-Never build the project or run compilation checks (no `./gradlew ... compile/build`). The user compiles and tests on their own.
+In this worktree we are working to deploy: `docs/mcp-deployment.md`
 
 ## Translations
 

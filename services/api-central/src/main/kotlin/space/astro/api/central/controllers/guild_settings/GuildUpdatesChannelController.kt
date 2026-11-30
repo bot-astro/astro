@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import space.astro.api.central.components.McpTool
 import space.astro.api.central.components.middlewares.CanManageGuildMiddleware
 import space.astro.api.central.models.requests.UpdatesChannelUpdateBody
 import space.astro.shared.core.clients.BotApiClient
@@ -19,11 +20,17 @@ class GuildUpdatesChannelController(
     private val botApiClient: BotApiClient,
     private val guildSettingsRepository: GuildSettingsRepository,
 ) {
+    @McpTool
     @Operation(
+        operationId = "guilds.updatesChannel.update",
         summary = "Update updates channel",
         description =
-            "Moves the updates channel to another channel, creates a new one or disables it. " +
-                "Setting the channel that is already in use sets it up again. Returns the updated guild settings",
+            "Moves the updates channel (where Astro posts announcements and setup alerts) to another text channel, " +
+                "creates a new one with `create_channel`, or disables it with a null `channel_id`. " +
+                "Always send `channel_id`: leaving it out also disables the updates channel. " +
+                "Every call with `create_channel` creates another channel, so send an Idempotency-Key and reuse it when retrying. " +
+                "Setting the channel that is already in use sets it up again. Returns the updated guild settings, " +
+                "`updates_channel_id` is the new channel.",
     )
     @PutMapping(CentralApiEndpoint.GUILD_SETTINGS_UPDATES_CHANNEL)
     @CanManageGuildMiddleware

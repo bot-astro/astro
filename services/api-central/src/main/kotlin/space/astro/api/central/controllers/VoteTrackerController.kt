@@ -2,12 +2,14 @@ package space.astro.api.central.controllers
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.security.SecurityRequirements
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestController
+import space.astro.api.central.components.OpenApiConfiguration
 import space.astro.api.central.models.requests.VoteTrackerWebhookBody
 import space.astro.shared.core.exceptions.AUnauthorizedException
 import space.astro.shared.core.properties.api_central.CentralApiProperties
@@ -35,9 +37,12 @@ class VoteTrackerController(
     private val jsonMapper: JsonMapper,
 ) {
     @Operation(
+        operationId = "webhooks.voteTracker.receiveEvent",
+        tags = [OpenApiConfiguration.WEBHOOKS_TAG],
         summary = "Vote Tracker forwarding webhook",
         description = "Called by Vote Tracker, authenticated with the HMAC signature of the body",
     )
+    @SecurityRequirements
     @PostMapping(CentralApiEndpoint.VOTE_TRACKER_EVENTS)
     fun receiveEvent(
         @RequestHeader("X-VT-Timestamp", required = false) timestamp: String?,

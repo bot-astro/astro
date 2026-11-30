@@ -5,6 +5,15 @@ object CentralApiEndpoint {
     const val DISCORD_OAUTH_CALLBACK = "/v2/auth/discord/callback"
     const val ME = "/v2/auth/me"
     const val LOGOUT = "/v2/auth/logout"
+    const val AUTH_GRANTS = "/v2/auth/grants"
+    const val AUTH_GRANT = "/v2/auth/grants/{grantId}"
+    const val AUTH_MCP_REQUEST = "/v2/auth/mcp-requests/{requestId}"
+
+    const val OAUTH_SERVER_METADATA = "/.well-known/oauth-authorization-server"
+    const val OAUTH_AUTHORIZE = "/oauth/authorize"
+    const val OAUTH_TOKEN = "/oauth/token"
+    const val OAUTH_INTROSPECT = "/oauth/introspect"
+    const val OAUTH_REVOKE = "/oauth/revoke"
 
     const val ACTUATOR_READINESS = "/actuator/custom/readiness"
     const val ACTUATOR_SHUTDOWN = "/actuator/custom/shutdown"
@@ -12,6 +21,7 @@ object CentralApiEndpoint {
     const val GUILD_MEDIA = "/v2/guilds/{guildId}/media"
     const val GUILD_MEDIA_ITEM = "/v2/guilds/{guildId}/media/{mediaId}"
     const val GUILD_ERRORS = "/v2/guilds/{guildId}/errors"
+    const val GUILD_INVITE = "/v2/guilds/{guildId}/invite"
     const val GUILD_SETTINGS = "/v2/guilds/{guildId}/settings"
     const val GUILD_SETTINGS_VC_CACHE = "/v2/guilds/{guildId}/settings/vcs/cache"
     const val GUILD_SETTINGS_PROFILE = "/v2/guilds/{guildId}/settings/profile"

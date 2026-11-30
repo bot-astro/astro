@@ -18,7 +18,6 @@ data class GeneratorSettings(
     var defaultName: String,
     var defaultLockedName: String? = null,
     var defaultHiddenName: String? = null,
-    var defaultStatus: String? = null,
     // DEPRECATED legacy value: 0 means unset, same as null
     var userLimit: Int? = null,
     // DEPRECATED legacy value: 0 means unset, same as null
@@ -88,12 +87,6 @@ data class GeneratorSettings(
                     it in 2..500
                 } ?: true
             ).asValidationResult("the default hidden name for the generator must be between 2 and 500 characters")
-        val defaultStatusValidation =
-            (
-                defaultStatus?.length?.let {
-                    it <= 500
-                } ?: true
-            ).asValidationResult("the default status for the generator can contain max 500 characters")
         val userLimitValidation =
             (userLimit?.let { it in 0..99 } ?: true).asValidationResult(
                 "the user limit for the generator must be between 0 and 99",
@@ -155,7 +148,6 @@ data class GeneratorSettings(
             defaultNameValidation,
             defaultLockedNameValidation,
             defaultHiddenNameValidation,
-            defaultStatusValidation,
             userLimitValidation,
             bitrateValidation,
             categoryValidation,

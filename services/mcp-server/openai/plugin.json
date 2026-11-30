@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "astro",
+  "version": "1.0.0",
+  "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
+  "author": { "name": "Astro", "email": "hi@astro-bot.space", "url": "https://astro-bot.space" },
+  "homepage": "https://astro-bot.space/guides/ai-agents",
+  "repository": "https://github.com/bot-astro/astro-mcp",
+  "license": "MIT",
+  "keywords": ["discord", "voice channels", "temporary voice channels", "voice roles", "community"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Astro",
+        "shortDescription": "Set up your Astro Discord bot",
+        "longDescription": "Astro is a Discord bot that creates temporary voice channels and gives roles when members join voice channels. This app lets you set up Astro in the Discord servers you manage by describing what you want: create generators (voice channels members join to get their own temporary channel), change how those channels are named, sized, placed and who can join, add control buttons for channel owners, give roles on voice join, save templates, and change the bot's language and profile. It can also read Astro's error log to explain why channels are not created and how to fix it. Every change is made through Astro's own API, with your Discord login and only in servers where you have the Manage Server permission. Large changes can be previewed before they are saved.",
+        "developerName": "Astro",
+        "category": "Productivity",
+        "capabilities": [
+          "Create and edit temporary voice channel generators",
+          "Give roles when members join voice channels",
+          "Add control buttons for channel owners",
+          "Save and apply channel templates",
+          "Explain why Astro is not working"
+        ],
+        "websiteURL": "https://astro-bot.space",
+        "supportURL": "https://astro-bot.space/support",
+        "privacyPolicyURL": "https://astro-bot.space/privacy",
+        "termsOfServiceURL": "https://astro-bot.space/terms",
+        "defaultPrompt": [
+          "Set up temporary voice channels in my server",
+          "Why are Astro's voice channels not being created?",
+          "Give a role to members while they are in a voice channel"
+        ],
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Overview of what can be configured in a server",
+              "prompt": "What can I configure for Astro in my server?",
+              "tools_triggered": "discord_guilds_list, guilds_settings_get",
+              "expected_behavior": "Finds the server the user manages, reads its Astro settings and lists the groups of settings (generators, interfaces, voice roles, templates, profile) with the server's current generators."
+            },
+            {
+              "description": "Create a temporary voice channel generator",
+              "prompt": "Create a generator called Join to create in my server's Voice category.",
+              "tools_triggered": "discord_guilds_list, discord_guilds_listChannels, guilds_generators_create",
+              "expected_behavior": "Finds the Voice category, asks for confirmation because a real voice channel is created, then creates the generator and confirms it is in the settings it returns."
+            },
+            {
+              "description": "Change the settings of an existing generator",
+              "prompt": "Name the temporary channels of my generator after their owner and limit them to 5 members.",
+              "tools_triggered": "guilds_settings_get, guilds_generators_update",
+              "expected_behavior": "Reads the generator, updates only the name and user limit (optionally previewing with dryRun first) and shows the new values."
+            },
+            {
+              "description": "Give a role on voice join",
+              "prompt": "Give the Gaming role to members while they are in the Gaming voice channel.",
+              "tools_triggered": "discord_guilds_listChannels, discord_guilds_listRoles, guilds_connections_create",
+              "expected_behavior": "Finds the channel and role ids by name, creates a voice role that gives the role on join and removes it on leave, and confirms it."
+            },
+            {
+              "description": "Diagnose why channels are not created",
+              "prompt": "Why are Astro's temporary voice channels not being created in my server?",
+              "tools_triggered": "guilds_errors_list, guilds_settings_get",
+              "expected_behavior": "Reads Astro's error log and settings for the server and explains the cause and the fix in a few sentences, for example a permission Astro is missing on a category."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Moderation is not something Astro does",
+              "prompt": "Ban the user who keeps spamming in my Discord server."
+            },
+            {
+              "description": "Sending chat messages is not supported",
+              "prompt": "Post an announcement in the general channel of my Discord server."
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "Write a short poem about the stars."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release: configure generators, interfaces, voice roles, templates and the bot profile, and diagnose configuration errors."
+      }
+    }
+  }
+}

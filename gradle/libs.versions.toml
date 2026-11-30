@@ -21,6 +21,7 @@ icu4j = "68.1"
 springDependencyManagementPlugin = "1.1.7"
 springBootPlugin = "4.1.0"
 springdoc = "3.1.0"
+springdocGradlePlugin = "1.9.0"
 
 # Logging and monitoring
 sentryPlugin = "6.24.0"
@@ -176,3 +177,5 @@ bucket4j = [
     "bucket4j-redis-common",
     "bucket4j-lettuce"
 ]
+[plugins]
+springdoc-openapi = { id = "org.springdoc.openapi-gradle-plugin", version.ref = "springdocGradlePlugin" }
