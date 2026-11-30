@@ -1,6 +1,6 @@
 ---
 name: configure-astro
-description: Change how the Astro Discord bot is set up in a server through the Astro MCP tools - generators (temporary voice channels), interfaces (control buttons), voice roles, templates, the bot profile and language. Use when the user wants to create, change, move or delete any of these.
+description: Set up the Astro Discord bot in a server and change its configuration through the Astro MCP tools - generators (temporary voice channels), interfaces (control buttons), voice roles, templates, the bot profile and language. Use when the user wants to set up Astro, or create, change, move or delete any of these.
 ---
 
 # Configure Astro
@@ -43,15 +43,16 @@ The tool schemas say what each field does. The guides on the website explain how
 
 1. Find the server with `discord_guilds_list`. It returns every server the user is in: keep those with `can_manage: true`. Never guess a guild id. A `404 BOT_NOT_IN_GUILD` from `guilds_settings_get` means Astro isn't in that server yet: call `guilds_invite_get` and give the user the returned `url` exactly as is, never write an invite link yourself. They open it, click Authorize on Discord and tell you when it's done, then retry.
 2. Read `guilds_settings_get` first. It returns every generator, interface, voice role and template with their ids, the ids the other tools need. Use `discord_guilds_listChannels` and `discord_guilds_listRoles` to find channel and role ids by name, ask the user when a name matches more than one.
+   - Setting Astro up in a server that has no generator yet: `guilds_setup_run` does what the `/setup` command does in one call. It creates a category with a generator and an interface channel, plus an updates channel if there is none, all with default names and settings. Use it when the user just wants Astro working. When they want their own names, category or placement, create the generator and the interface with their own tools instead, then adjust them with the update tools. Don't run it on a server that is already set up unless the user asks for another set: every call creates new channels.
 3. Make the smallest change that does what was asked, with the `update` tools. They are partial updates: send only the fields that change. Nested objects are merged, lists are replaced as a whole (so send the whole list), `null` resets a field to its default (the tool schema lists the fields that have none and reject `null`). Do not send back the whole object you read.
 4. For a change that is large, hard to undo or that you are unsure about, call the update tool with `query.dryRun: true` first. Nothing is saved, the result shows what the settings would be. Only Astro's checks run, Discord can still reject the real call (for example an image it can't load). Show the user the difference, then repeat the call without `dryRun` once they agree.
 5. After a write, check the returned settings contain what the user asked for. Every write returns the whole guild settings, so read only the part you changed.
 
 ## Rules
 
-- Creating or deleting touches Discord: a generator creates and deletes a real voice channel, an interface posts or deletes a real message. Say so and get a clear yes before deleting. Temporary channels a deleted generator already created stay.
+- Creating or deleting touches Discord: a generator creates and deletes a real voice channel, an interface posts or deletes a real message, the setup creates a category and several channels. Say so and get a clear yes before deleting. Temporary channels a deleted generator already created stay.
 - Free servers have limits on generators, interfaces, voice roles and templates, and some settings are premium only. A `403 PREMIUM_REQUIRED` is not a bug and retrying does not help: tell the user what needs premium and offer the alternative that does not.
-- Give every create, update or move call a new `headers["idempotency-key"]` (a UUID). If the call fails or times out, retry it with the same key and the same arguments: the change is never applied twice, and you get the first result back. Use a new key only for a different change.
+- Give every setup, create, update or move call a new `headers["idempotency-key"]` (a UUID). If the call fails or times out, retry it with the same key and the same arguments: the change is never applied twice, and you get the first result back. Use a new key only for a different change.
 - `429` means wait the `Retry-After` seconds. A `404` on a guild or channel usually means Astro is not in the server or the id is wrong.
 - A read only connection does not list the tools that change things. Tell the user to connect again and allow changes.
 - Never put secrets, invite links of other servers or personal data in names, bios or templates.

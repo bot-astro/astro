@@ -1,6 +1,6 @@
 {
   "name": "astro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
   "author": { "name": "Astro", "url": "https://astro-bot.space" },
   "homepage": "https://astro-bot.space",

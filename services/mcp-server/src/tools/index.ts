@@ -10,6 +10,7 @@ import { tools as guilds_generatorsTools } from "./guilds/generators/tools.js";
 import { tools as guilds_interfacesTools } from "./guilds/interfaces/tools.js";
 import { tools as guilds_inviteTools } from "./guilds/invite/tools.js";
 import { tools as guilds_settingsTools } from "./guilds/settings/tools.js";
+import { tools as guilds_setupTools } from "./guilds/setup/tools.js";
 import { tools as guilds_templatesTools } from "./guilds/templates/tools.js";
 import { tools as guilds_updatesChannelTools } from "./guilds/updatesChannel/tools.js";
 
@@ -36,6 +37,7 @@ export const tools: readonly Tool[] = [
   ...guilds_interfacesTools,
   ...guilds_inviteTools,
   ...guilds_settingsTools,
+  ...guilds_setupTools,
   ...guilds_templatesTools,
   ...guilds_updatesChannelTools,
 ];
