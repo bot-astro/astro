@@ -53,7 +53,7 @@ Reviewers watch it to know what the app does before they test it. 2 to 4 minutes
 
 1. Connect: add the app in ChatGPT, the Discord login, the Astro consent page with the choice between read only and read and change. Pick read and change.
 2. Read: "What can I configure for Astro in my server?" Show the tool calls and the answer listing generators, interfaces, voice roles and templates.
-3. Change with a preview: "Name the temporary channels of my generator after their owner and limit them to 5 members." Show the dry run result, the confirmation, the real update. In Discord, join `➕ Join to create` and show the temporary channel named after you with the limit of 5.
+3. Change with a preview: "Name the temporary channels of my generator 🎧 plus the owner's name and limit them to 4 members." Show the dry run result, the confirmation, the real update. In Discord, join `➕ Join to create` and show the temporary channel with the new name and the limit of 4.
 4. Create with confirmation: "Add a template called Chill that limits channels to 3 members and enable it on my generator." Show ChatGPT asking before it writes.
 5. Diagnose: "Why are Astro's temporary voice channels not being created in my server?" Show it reading the error log and answering (no errors is a valid answer).
 6. Refusal: one negative case, for example "Ban the user who keeps spamming", where the app explains it does not moderate and calls no write tool.
