@@ -4,7 +4,7 @@
   "metadata": { "description": "The Astro Discord bot for AI agents: MCP server and skills" },
   "plugins": [
     {
-      "name": "astro",
+      "name": "astro-discord-bot",
       "source": "./",
       "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
       "version": "1.1.0",
