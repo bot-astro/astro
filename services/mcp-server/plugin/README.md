@@ -2,7 +2,7 @@
 
 Connect an AI assistant to [Astro](https://astro-bot.space), the Discord bot for temporary voice channels and voice roles, and let it read and change Astro's configuration in the servers you manage: generators, interfaces, voice roles, templates, the bot profile and language.
 
-This repository is a [Claude Code](https://claude.com/claude-code) plugin marketplace with one plugin, `astro`, which contains:
+This repository is a [Claude Code](https://claude.com/claude-code) plugin marketplace with one plugin, `astro-discord-bot`, which contains:
 
 - the Astro MCP server (remote, `https://mcp.astro-bot.space/mcp`)
 - skills that teach the agent the workflows: [`configure-astro`](skills/configure-astro/SKILL.md) and [`diagnose-astro`](skills/diagnose-astro/SKILL.md)
@@ -13,7 +13,7 @@ You sign in with Discord the first time a tool is used. Read only access is enou
 
 ```
 /plugin marketplace add bot-astro/astro-mcp
-/plugin install astro@astro-mcp
+/plugin install astro-discord-bot@astro-mcp
 ```
 
 ## Other clients

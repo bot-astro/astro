@@ -1,5 +1,5 @@
 {
-  "name": "astro",
+  "name": "astro-discord-bot",
   "version": "1.1.0",
   "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
   "author": { "name": "Astro", "url": "https://astro-bot.space" },
@@ -7,7 +7,7 @@
   "repository": "https://github.com/bot-astro/astro-mcp",
   "license": "MIT",
   "keywords": ["discord", "astro", "voice channels", "mcp"],
-  "icon": "./logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://astro-bot.space/guides/ai-agents",
   "supportUrl": "https://astro-bot.space/support",
   "privacyPolicyUrl": "https://astro-bot.space/privacy",
