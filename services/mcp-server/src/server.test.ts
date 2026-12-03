@@ -134,6 +134,16 @@ test('lists only the exposed tools', async () => {
   console.log(`tools/list is ${size} bytes`);
 });
 
+test('every parameter of every tool has a type, directories reject the ones without', async () => {
+  const body = await (await rpc('tools/list', {}, 'good')).text();
+  const { tools } = JSON.parse(body.split('\ndata: ')[1]!.split('\n')[0]!).result as { tools: { name: string; inputSchema: { properties: Record<string, { type?: string }> } }[] };
+  for (const tool of tools) {
+    for (const [name, property] of Object.entries(tool.inputSchema.properties)) {
+      assert.ok(property.type, `${tool.name}.${name} has no type`);
+    }
+  }
+});
+
 test('a write call forwards the token and the idempotency key the agent chose', async () => {
   received.length = 0;
   const args = { path: { guildId: '1' }, body: {}, headers: { 'idempotency-key': 'key-1' } };
