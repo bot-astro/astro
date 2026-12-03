@@ -6,5 +6,10 @@
   "homepage": "https://astro-bot.space",
   "repository": "https://github.com/bot-astro/astro-mcp",
   "license": "MIT",
-  "keywords": ["discord", "astro", "voice channels", "mcp"]
+  "keywords": ["discord", "astro", "voice channels", "mcp"],
+  "icon": "./logo.png",
+  "documentationUrl": "https://astro-bot.space/guides/ai-agents",
+  "supportUrl": "https://astro-bot.space/support",
+  "privacyPolicyUrl": "https://astro-bot.space/privacy",
+  "termsOfServiceUrl": "https://astro-bot.space/terms"
 }
