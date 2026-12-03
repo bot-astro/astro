@@ -26,6 +26,17 @@ https://mcp.astro-bot.space/mcp
 
 The server also serves the skills as MCP resources and prompts. Agents that support [Agent Skills](https://agentskills.io) can use the `skills/` folder directly.
 
+## Data
+
+The plugin runs no code on your machine, it only points your client at the remote server `https://mcp.astro-bot.space/mcp`, which calls Astro's own API (`astro-bot.space`). What it sends and stores:
+
+- Your Discord login, used only to know which servers you can manage. Tools only work in servers where you have the Manage Server permission.
+- Reads: your Discord server list, the channel and role names of a server, Astro's configuration for it and its error log.
+- Writes (only with write access): Astro's configuration, which can create or delete a voice channel or an interface message in Discord.
+- Access tokens last 1 hour and refresh tokens 30 days, both are revoked when you disconnect. Conversations with your assistant are not stored.
+
+[Privacy policy](https://astro-bot.space/privacy) · [Terms](https://astro-bot.space/terms) · [Support](https://astro-bot.space/support)
+
 ## Contributing
 
 This repository is synced automatically from [bot-astro/astro](https://github.com/bot-astro/astro) (`services/mcp-server/plugin`), changes made here are overwritten. Open issues and pull requests there.

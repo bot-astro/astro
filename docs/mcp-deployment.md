@@ -4,7 +4,7 @@ Plan to deploy the MCP server (`services/mcp-server`, see `mcp-server.md`) and p
 
 ## Status (2026-11-30)
 
-Deployed to production and published to the MCP Registry on 2026-11-30 (`space.astro-bot/astro` 1.0.0, plugin in `bot-astro/astro-mcp` tag `v1.0.0`). Not submitted to the directories yet. #68, #72, infra#25 and astro-bot.space#53 are merged.
+Deployed to production and published to the MCP Registry on 2026-11-30 (`space.astro-bot/astro` 1.0.0, plugin in `bot-astro/astro-mcp` tag `v1.0.0`). Not submitted to the directories yet, currently at F3 (submit to the Anthropic Connectors Directory). #68, #72, infra#25 and astro-bot.space#53 are merged.
 
 ### Incident: api-central 403 (2026-11-30, 09:22 to 09:37)
 
