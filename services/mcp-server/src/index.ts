@@ -16,7 +16,7 @@ import { contextStorage } from 'hono/context-storage';
 import { cors } from 'hono/cors';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { LRUCache } from 'lru-cache';
-import { registerTools, tools } from './tools/index.js';
+import { registerTools, tools as generatedTools } from './tools/index.js';
 import { instructions, registerSkills } from './skills.js';
 import { currentRequestId, flushTelemetry, introspectionFailures, logger, reportError, toolCalls, toolDuration, version } from './observability.js';
 
@@ -150,6 +150,18 @@ const corsPolicy = cors({
   allowHeaders: ['authorization', 'content-type', 'mcp-protocol-version', 'mcp-session-id', 'last-event-id', 'x-request-id'],
   exposeHeaders: ['www-authenticate', 'mcp-session-id', 'x-request-id'],
   maxAge: 600,
+});
+
+// the generated schemas point body at a $ref without a type, directories require a type on every parameter
+const tools = generatedTools.map((tool) => {
+  const schema = tool.inputSchema as { properties?: Record<string, { $ref?: string; type?: string }>; $defs?: Record<string, { type?: string }> };
+  const properties = Object.fromEntries(
+    Object.entries(schema.properties ?? {}).map(([name, property]) => [
+      name,
+      property.$ref && !property.type ? { ...property, type: schema.$defs?.[property.$ref.split('/').pop() ?? '']?.type ?? 'object' } : property,
+    ]),
+  );
+  return { ...tool, inputSchema: { ...tool.inputSchema, properties } };
 });
 
 const handler = createMcpHandler(
