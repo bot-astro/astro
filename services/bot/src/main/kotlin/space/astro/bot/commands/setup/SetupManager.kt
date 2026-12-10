@@ -203,12 +203,7 @@ class SetupManager(
 
             // Discord does not say which permission is missing
             if (e.errorResponse == ErrorResponse.MISSING_PERMISSIONS) {
-                throw InteractionException(
-                    "guard.bot_permissions",
-                    "permissions" to
-                        listOf(Permission.MANAGE_CHANNEL, Permission.MANAGE_PERMISSIONS, Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)
-                            .joinToString(", ") { it.getName() },
-                )
+                throw InteractionException("guard.bot_permissions", "permissions" to Permission.ADMINISTRATOR.getName())
             }
 
             // a channel created by the setup got deleted while it was running, e.g. by an anti-nuke bot

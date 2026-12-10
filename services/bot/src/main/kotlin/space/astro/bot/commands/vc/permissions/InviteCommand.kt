@@ -71,6 +71,7 @@ class InviteCommand(
                                 "inviter" to ctx.member.asMention,
                                 "guild" to ctx.guild.name,
                                 "invite" to vcInvite?.url,
+                                "channel" to vcCtx.temporaryVC.asMention,
                             ),
                         ),
                     ).queue(null) { }

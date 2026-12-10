@@ -140,7 +140,7 @@
   "vc.invite.menu": "Choose the users to invite in your voice channel with the menu below",
   "vc.invite.no_valid_users": "None of the users you provided are in this server (you also can't invite bots)!",
   "vc.invite.dm": "{inviter} has invited you to join their voice channel in {guild}!\n[Accept invitation]({invite})",
-  "vc.invite.dm_no_link": "{inviter} has invited you to join their voice channel in {guild}!",
+  "vc.invite.dm_no_link": "{inviter} has invited you to join their voice channel {channel} in {guild}!\nClick the channel to join it.",
   "vc.invite.invited": "{users} has been invited to join your voice channel!",
   "vc.invite.invite_limit": "The invitation was sent without an invite link because this server reached the maximum number of invites allowed by Discord.",
   "commands.hide.description": "Hide your voice channel to make it invisible",
