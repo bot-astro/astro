@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "astro",
-  "version": "1.1.2",
+  "version": "1.1.1",
   "description": "Configure the Astro Discord bot: temporary voice channels, voice roles, interfaces, templates",
   "author": {
     "name": "Astro",
