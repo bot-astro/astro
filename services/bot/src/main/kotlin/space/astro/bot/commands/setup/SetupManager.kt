@@ -201,6 +201,28 @@ class SetupManager(
                 throw InteractionException("setup.max_channels")
             }
 
+            // Discord does not say which permission is missing
+            if (e.errorResponse == ErrorResponse.MISSING_PERMISSIONS) {
+                throw InteractionException(
+                    "guard.bot_permissions",
+                    "permissions" to
+                        listOf(Permission.MANAGE_CHANNEL, Permission.MANAGE_PERMISSIONS, Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)
+                            .joinToString(", ") { it.getName() },
+                )
+            }
+
+            // a channel created by the setup got deleted while it was running, e.g. by an anti-nuke bot
+            if (e.errorResponse == ErrorResponse.UNKNOWN_CHANNEL ||
+                (
+                    e.errorResponse == ErrorResponse.INVALID_FORM_BODY &&
+                        e.schemaErrors.any { error ->
+                            error.location == "parent_id" && error.errors.any { it.code == "CHANNEL_PARENT_INVALID" }
+                        }
+                )
+            ) {
+                throw InteractionException("setup.interrupted")
+            }
+
             throw e
         }
     }

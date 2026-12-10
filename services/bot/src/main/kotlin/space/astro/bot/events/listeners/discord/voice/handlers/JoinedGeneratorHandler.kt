@@ -24,6 +24,7 @@ import space.astro.bot.models.discord.PermissionSets
 import space.astro.bot.models.discord.SimpleMemberRolesManager
 import space.astro.bot.models.discord.vc.event.VCEvent
 import space.astro.bot.ui.Containers
+import space.astro.bot.utils.discord.isServerOrNetworkError
 import space.astro.bot.utils.extensions.modifyPermissionOverride
 import space.astro.bot.utils.extensions.supportedLocale
 import space.astro.bot.utils.extensions.toConfigurationErrorDto
@@ -34,7 +35,9 @@ import space.astro.shared.core.models.database.ConfigurationErrorEntity
 import space.astro.shared.core.models.database.TemporaryVCEntity
 import space.astro.shared.core.models.database.guildSettings.GeneratorSettings
 import space.astro.shared.core.repositories.redis.TemporaryVCRepository
+import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -286,7 +289,31 @@ class JoinedGeneratorHandler(
                     )
                 }
 
-                log.error(e) { "Failed creating a temporary VC in guild ${guild.id}" }
+                // Discord refuses some words in the channel names of Community servers
+                if (e is ErrorResponseException &&
+                    e.errorResponse == ErrorResponse.INVALID_FORM_BODY &&
+                    e.schemaErrors.any { error ->
+                        error.location == "name" && error.errors.any { it.code == "INVALID_COMMUNITY_PROPERTY_NAME" }
+                    }
+                ) {
+                    throw ConfigurationException(
+                        ConfigurationErrorEntity(
+                            guildId = guild.id,
+                            code = ConfigurationErrorCode.INVALID_VC_NAME,
+                            args = mapOf("name" to name),
+                        ),
+                    )
+                }
+
+                if (e is ErrorResponseException && e.errorResponse == ErrorResponse.MAX_CHANNELS) {
+                    throw unknownError(guild.id, "creating a temporary VC", e)
+                }
+
+                if ((e is ErrorResponseException && e.isServerOrNetworkError) || e is TimeoutException || e is SocketTimeoutException) {
+                    log.warn(e) { "Failed creating a temporary VC in guild ${guild.id} because of Discord or the connection to it" }
+                } else {
+                    log.error(e) { "Failed creating a temporary VC in guild ${guild.id}" }
+                }
                 throw unknownError(guild.id, "creating a temporary VC", e)
             }
 

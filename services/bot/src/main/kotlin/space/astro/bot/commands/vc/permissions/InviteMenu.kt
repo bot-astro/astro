@@ -1,6 +1,5 @@
 package space.astro.bot.commands.vc.permissions
 
-import dev.minn.jda.ktx.coroutines.await
 import net.dv8tion.jda.api.events.interaction.component.EntitySelectInteractionEvent
 import org.springframework.stereotype.Component
 import space.astro.bot.components.managers.vc.VCPermissionManager
@@ -11,6 +10,7 @@ import space.astro.bot.interactions.context.VcInteractionContext
 import space.astro.bot.interactions.handlers.EntitySelectHandler
 import space.astro.bot.models.discord.vc.VCOperationCTX
 import space.astro.bot.ui.Containers
+import space.astro.bot.utils.discord.retrieveOrCreateInvite
 
 @Component
 class InviteMenu(
@@ -42,15 +42,7 @@ class InviteMenu(
 
         val vcCtx = ctx.vcOperationCTX
 
-        val vcInvite =
-            vcCtx.temporaryVC
-                .retrieveInvites()
-                .await()
-                .firstOrNull()
-                ?: vcCtx.temporaryVC
-                    .createInvite()
-                    .reason(ctx.t("reason.vc.invite_created"))
-                    .await()
+        val vcInvite = vcCtx.temporaryVC.retrieveOrCreateInvite(ctx.t("reason.vc.invite_created"))
 
         vcPermissionManager.permitMembers(vcCtx, members)
         vcCtx.queueUpdatedManagers()
@@ -61,16 +53,24 @@ class InviteMenu(
                     .sendMessageComponents(
                         Containers.default(
                             ctx.t(
-                                "vc.invite.dm",
+                                if (vcInvite != null) "vc.invite.dm" else "vc.invite.dm_no_link",
                                 "inviter" to ctx.member.asMention,
                                 "guild" to ctx.guild.name,
-                                "invite" to vcInvite.url,
+                                "invite" to vcInvite?.url,
                             ),
                         ),
                     ).queue(null) { }
             }) { }
         }
 
-        ctx.responder.reply(Containers.default(ctx.t("vc.invite.invited", "users" to members.joinToString(", ") { it.asMention })))
+        val invited = ctx.t("vc.invite.invited", "users" to members.joinToString(", ") { it.asMention })
+
+        ctx.responder.reply(
+            if (vcInvite != null) {
+                Containers.default(invited)
+            } else {
+                Containers.default(invited, Containers.footer(ctx.t("vc.invite.invite_limit")))
+            },
+        )
     }
 }

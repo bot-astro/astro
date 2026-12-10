@@ -10,6 +10,9 @@ enum class InteractionOutcome {
     CONFIG_ERROR,
     NO_PERMISSION,
     FAILED,
+
+    /** Discord no longer accepted a response, the interaction expired before being acknowledged */
+    EXPIRED,
     ;
 
     val tag = name.lowercase()
