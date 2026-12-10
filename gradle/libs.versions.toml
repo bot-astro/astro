@@ -133,6 +133,8 @@ bigquery = { module = "com.google.cloud:google-cloud-bigquery", version.ref = "b
 
 # Testing
 junit = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+spring-boot-starter-security-test = { module = "org.springframework.boot:spring-boot-starter-security-test" }
 
 [bundles]
 service-core=[

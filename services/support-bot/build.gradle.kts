@@ -29,4 +29,7 @@ dependencies {
     }
 
     implementation(libs.chargebee)
+
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.starter.security.test)
 }
