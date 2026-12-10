@@ -419,6 +419,14 @@ class OpenApiConfiguration(
             }
             addError("429", "Too many requests (`TOO_MANY_REQUESTS`), retry after the `Retry-After` seconds.", retryAfter = true)
             addError("500", "Unexpected server error (`UNKNOWN`).")
+            if (operation.parameters?.any { it.name == "guildId" } == true) {
+                addError(
+                    "503",
+                    "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), " +
+                        "retry after the `Retry-After` seconds.",
+                    retryAfter = true,
+                )
+            }
 
             operation
         }

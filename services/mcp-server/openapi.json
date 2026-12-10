@@ -198,6 +198,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -337,6 +356,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -452,6 +490,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -592,6 +649,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -709,6 +785,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -850,6 +945,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-skip": true
@@ -945,6 +1059,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1095,6 +1228,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1192,6 +1344,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1310,6 +1481,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1450,6 +1640,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1567,6 +1776,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1709,6 +1937,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-skip": true
@@ -1804,6 +2051,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1954,6 +2220,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2088,6 +2373,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-require-confirmation": "This sends the interface message in another channel, it gets a new id."
@@ -2206,6 +2510,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2348,6 +2671,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-skip": true
@@ -2443,6 +2785,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2593,6 +2954,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2710,6 +3090,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2851,6 +3250,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-skip": true
@@ -2946,6 +3364,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3096,6 +3533,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -3220,6 +3676,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-require-confirmation": "This uses up one upgrade of the user\u0027s subscription.",
@@ -3306,6 +3781,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3419,6 +3913,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-skip": true
@@ -3522,6 +4035,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3657,6 +4189,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4182,6 +4733,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -4289,6 +4859,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -4367,6 +4956,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4598,6 +5206,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -4687,6 +5314,25 @@
           },
           "500": {
             "description": "Unexpected server error (`UNKNOWN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5148,6 +5794,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-require-confirmation": "This stops Astro from tracking the current temporary VCs of the guild.",
@@ -5247,6 +5912,25 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Astro is temporarily unreachable, for example during a deploy (`SERVICE_UNAVAILABLE`), retry after the `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AErrorResponse"
+                }
+              }
+            }
           }
         },
         "x-forge-require-confirmation": "This permanently deletes the uploaded image.",
@@ -5331,7 +6015,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Application error code identifying the failure. UNKNOWN: unexpected server failure. INVALID_REQUEST: malformed or invalid input. UNAUTHENTICATED: no valid session. UNAUTHORIZED: the user is not allowed to do this. NOT_FOUND: the target does not exist. PREMIUM_REQUIRED: the guild needs premium for this. TOO_MANY_REQUESTS: rate limited, see the Retry-After header. INSUFFICIENT_SCOPE: the access token lacks the guilds:read or guilds:write scope. IDEMPOTENCY_IN_PROGRESS: a request with the same Idempotency-Key is still running. IDEMPOTENCY_KEY_REUSED: the Idempotency-Key was used for a different request. TRANSLATION: unexpected server failure. BOT_NOT_IN_GUILD: Astro is not a member of the guild, the user has to invite it first.",
+            "description": "Application error code identifying the failure. UNKNOWN: unexpected server failure. INVALID_REQUEST: malformed or invalid input. UNAUTHENTICATED: no valid session. UNAUTHORIZED: the user is not allowed to do this. NOT_FOUND: the target does not exist. PREMIUM_REQUIRED: the guild needs premium for this. TOO_MANY_REQUESTS: rate limited, see the Retry-After header. SERVICE_UNAVAILABLE: temporarily unavailable, see the Retry-After header. INSUFFICIENT_SCOPE: the access token lacks the guilds:read or guilds:write scope. IDEMPOTENCY_IN_PROGRESS: a request with the same Idempotency-Key is still running. IDEMPOTENCY_KEY_REUSED: the Idempotency-Key was used for a different request. TRANSLATION: unexpected server failure. BOT_NOT_IN_GUILD: Astro is not a member of the guild, the user has to invite it first.",
             "enum": [
               "UNKNOWN",
               "INVALID_REQUEST",
@@ -5340,6 +6024,7 @@
               "NOT_FOUND",
               "PREMIUM_REQUIRED",
               "TOO_MANY_REQUESTS",
+              "SERVICE_UNAVAILABLE",
               "INSUFFICIENT_SCOPE",
               "IDEMPOTENCY_IN_PROGRESS",
               "IDEMPOTENCY_KEY_REUSED",

@@ -75,6 +75,9 @@ export const tools: readonly Tool[] = [
           },
           "500": {
             "$ref": "#/$defs/AErrorResponse"
+          },
+          "503": {
+            "$ref": "#/$defs/AErrorResponse"
           }
         },
         $defs: {

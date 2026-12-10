@@ -42,6 +42,11 @@ class DefaultFailureConsumer(
             return
         }
 
+        if (t is ErrorResponseException && t.isServerOrNetworkError) {
+            log.warn(t) { "RestAction failed because of Discord or the connection to it" }
+            return
+        }
+
         log.error(t) { "RestAction returned failure" }
     }
 }

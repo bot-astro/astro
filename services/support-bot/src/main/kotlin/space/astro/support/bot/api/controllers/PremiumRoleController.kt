@@ -3,6 +3,8 @@ package space.astro.support.bot.api.controllers
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -28,10 +30,10 @@ class PremiumRoleController(
         operationId = "addPremiumRole",
     )
     @PutMapping(SupportBotApiEndpoint.PREMIUM_ROLE_USER)
-    suspend fun addPremiumRole(
+    fun addPremiumRole(
         @PathVariable userId: String,
     ): ResponseEntity<Void> {
-        premiumRoleService.addPremiumRole(userId)
+        runBlocking(Dispatchers.IO) { premiumRoleService.addPremiumRole(userId) }
 
         return ResponseEntity.noContent().build()
     }
@@ -42,10 +44,10 @@ class PremiumRoleController(
         operationId = "removePremiumRole",
     )
     @DeleteMapping(SupportBotApiEndpoint.PREMIUM_ROLE_USER)
-    suspend fun removePremiumRole(
+    fun removePremiumRole(
         @PathVariable userId: String,
     ): ResponseEntity<Void> {
-        premiumRoleService.removePremiumRole(userId)
+        runBlocking(Dispatchers.IO) { premiumRoleService.removePremiumRole(userId) }
 
         return ResponseEntity.noContent().build()
     }

@@ -46,7 +46,7 @@ class EntitlementsExpirationRunner(
                 .mapNotNull { entitlement -> entitlement.guildId?.let { guildId -> guildId to entitlement.id } }
                 .groupBy({ it.first }, { it.second })
 
-        var failures = 0
+        var guildFailures = 0
         expiredEntitlementIdsByGuild.forEach { (guildId, entitlementIds) ->
             try {
                 val guildSettings = guildSettingsRepository.findByGuildID(guildId) ?: return@forEach
@@ -56,11 +56,12 @@ class EntitlementsExpirationRunner(
                     log.info { "Removed premium from guild $guildId" }
                 }
             } catch (e: Exception) {
-                failures++
+                guildFailures++
                 log.error(e) { "Failed to remove the expired entitlements from guild $guildId" }
             }
         }
 
+        var premiumRoleFailures = 0
         expiredEntitlements
             .mapNotNull { it.userId }
             .distinct()
@@ -70,12 +71,17 @@ class EntitlementsExpirationRunner(
                 } catch (_: ANotFoundException) {
                     // not in the support server
                 } catch (e: Exception) {
-                    failures++
-                    log.error(e) { "Failed to remove the premium role of user $userId" }
+                    premiumRoleFailures++
+                    log.warn(e) { "Failed to remove the premium role of user $userId" }
                 }
             }
 
+        // doesn't fail the job, a rerun would not pick up these users again
+        if (premiumRoleFailures > 0) {
+            log.error { "Failed to remove the premium role of $premiumRoleFailures users" }
+        }
+
         // makes the job fail, so that Kubernetes retries it
-        check(failures == 0) { "Failed to remove the expired entitlements from $failures guilds" }
+        check(guildFailures == 0) { "Failed to remove the expired entitlements from $guildFailures guilds" }
     }
 }

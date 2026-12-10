@@ -17,6 +17,7 @@ export const AErrorResponse: JSONObject = {
         "NOT_FOUND",
         "PREMIUM_REQUIRED",
         "TOO_MANY_REQUESTS",
+        "SERVICE_UNAVAILABLE",
         "INSUFFICIENT_SCOPE",
         "IDEMPOTENCY_IN_PROGRESS",
         "IDEMPOTENCY_KEY_REUSED",

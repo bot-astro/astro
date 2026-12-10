@@ -8,9 +8,11 @@ import io.micrometer.core.instrument.Timer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.dv8tion.jda.api.events.interaction.GenericInteractionCreateEvent
+import net.dv8tion.jda.api.exceptions.ErrorResponseException
 import net.dv8tion.jda.api.exceptions.InsufficientPermissionException
 import net.dv8tion.jda.api.interactions.callbacks.IMessageEditCallback
 import net.dv8tion.jda.api.interactions.callbacks.IReplyCallback
+import net.dv8tion.jda.api.requests.ErrorResponse
 import org.springframework.stereotype.Component
 import space.astro.bot.events.publishers.ConfigurationErrorEventPublisher
 import space.astro.bot.exceptions.ConfigurationException
@@ -20,6 +22,7 @@ import space.astro.bot.interactions.guards.InteractionGuard
 import space.astro.bot.interactions.guards.InteractionRequest
 import space.astro.bot.interactions.handlers.InteractionHandler
 import space.astro.bot.properties.PodProperties
+import space.astro.bot.utils.discord.isServerOrNetworkError
 import space.astro.bot.utils.extensions.supportedLocale
 import space.astro.bot.utils.extensions.toConfigurationErrorDto
 import space.astro.shared.core.lang.L
@@ -48,6 +51,16 @@ class InteractionPipeline(
     private val registry: MeterRegistry,
     podProperties: PodProperties,
 ) {
+    private companion object {
+        val EXPECTED_ERROR_REPLY_FAILURES =
+            setOf(
+                ErrorResponse.UNKNOWN_INTERACTION,
+                ErrorResponse.INVALID_WEBHOOK_TOKEN,
+                ErrorResponse.UNKNOWN_WEBHOOK,
+                ErrorResponse.UNKNOWN_MESSAGE,
+            )
+    }
+
     private val podId = podProperties.getParsedOrdinal().toString()
 
     suspend fun <E, C : InteractionContext> run(
@@ -112,7 +125,7 @@ class InteractionPipeline(
         val member = event.member
 
         if (guild == null || member == null) {
-            responder.error("error.outside_guild")
+            replyError(responder, "error.outside_guild")
             return InteractionOutcome.OUTSIDE_GUILD
         }
 
@@ -138,11 +151,12 @@ class InteractionPipeline(
 
             InteractionOutcome.OK
         } catch (e: InteractionException) {
-            responder.error(e.key, *e.args)
+            replyError(responder, e.key, *e.args)
             InteractionOutcome.USER_ERROR
         } catch (e: ConfigurationException) {
             configurationErrorEventPublisher.publishConfigurationErrorEvent(e.configurationErrorEntity)
-            responder.error(
+            replyError(
+                responder,
                 "error.invalid_configuration",
                 "description" to e.configurationErrorEntity.localizedDescription(responder.locale),
             )
@@ -151,9 +165,15 @@ class InteractionPipeline(
             val configurationError = e.toConfigurationErrorDto(guild.id)
 
             configurationErrorEventPublisher.publishConfigurationErrorEvent(configurationError)
-            responder.error("error.missing_permissions", "description" to configurationError.localizedDescription(responder.locale))
+            replyError(responder, "error.missing_permissions", "description" to configurationError.localizedDescription(responder.locale))
             InteractionOutcome.NO_PERMISSION
         } catch (e: Exception) {
+            // usually acknowledged too late (e.g. right after a deploy), there is nothing left to reply to
+            if (e is ErrorResponseException && e.errorResponse == ErrorResponse.UNKNOWN_INTERACTION) {
+                log.warn { "Interaction $key expired before Astro could respond (guild ${guild.id})" }
+                return InteractionOutcome.EXPIRED
+            }
+
             log.error(e) { "Unhandled exception in interaction $key (guild ${guild.id})" }
 
             configurationErrorEventPublisher.publishConfigurationErrorEvent(
@@ -163,8 +183,27 @@ class InteractionPipeline(
                     args = mapOf("encounteredIn" to "interaction $key", "details" to e.toString()),
                 ),
             )
-            responder.error("error.unknown")
+            replyError(responder, "error.unknown")
             InteractionOutcome.FAILED
+        }
+    }
+
+    /**
+     * The error reply can fail as well (e.g. the interaction expired), the failure is only logged so it doesn't hide the original outcome
+     */
+    private suspend fun replyError(
+        responder: InteractionResponder,
+        key: String,
+        vararg args: Pair<String, Any?>,
+    ) {
+        try {
+            responder.error(key, *args)
+        } catch (e: ErrorResponseException) {
+            if (e.errorResponse in EXPECTED_ERROR_REPLY_FAILURES || e.isServerOrNetworkError) {
+                log.warn { "Failed sending the error reply $key: ${e.meaning}" }
+            } else {
+                log.error(e) { "Failed sending the error reply $key" }
+            }
         }
     }
 
