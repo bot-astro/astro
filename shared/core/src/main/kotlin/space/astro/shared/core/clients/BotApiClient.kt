@@ -1,11 +1,16 @@
 package space.astro.shared.core.clients
 
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter
+import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
 import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.client.body
+import space.astro.shared.core.exceptions.ABadRequestException
+import space.astro.shared.core.exceptions.AErrorResponse
+import space.astro.shared.core.exceptions.AException
 import space.astro.shared.core.exceptions.ANotFoundException
+import space.astro.shared.core.exceptions.AServiceUnavailableException
 import space.astro.shared.core.exceptions.AUnknownException
 import space.astro.shared.core.models.api.bot.request.ChannelCreateBotApiRequest
 import space.astro.shared.core.models.api.bot.request.GuildProfileUpdateBotApiRequest
@@ -51,6 +56,29 @@ class BotApiClient(
         return baseUrl(shardId.floorDiv(shardsPerPod))
     }
 
+    // the bot answers expected failures (like missing permissions) with a 4xx and an AErrorResponse, forward them as they are
+    // except 401, which means the service auth key is wrong and must stay a server error
+    private fun toAException(
+        e: RestClientException,
+        message: String,
+    ): AException =
+        when {
+            e is RestClientResponseException && e.statusCode.is4xxClientError && e.statusCode.value() != 401 -> {
+                val body = runCatching { e.getResponseBodyAs(AErrorResponse::class.java) }.getOrNull()
+                if (body != null) {
+                    AException(e.statusCode.value(), body.code, body.message ?: message, e)
+                } else {
+                    ABadRequestException(message, e)
+                }
+            }
+
+            // the bot pod is restarting or being replaced during a deploy
+            e is ResourceAccessException ->
+                AServiceUnavailableException("Astro is temporarily unreachable, retry shortly", retryAfterSeconds = 10, cause = e)
+
+            else -> AUnknownException(message, e)
+        }
+
     fun calculateShardIdFromGuildId(guildId: String): Long = (guildId.toLong() shr 22) % botShardProperties.totalShards
 
     fun getGuild(guildId: String): DiscordGuildBotApiResponse {
@@ -66,7 +94,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to fetch guild", e)
+            throw toAException(e, "Failed to fetch guild")
         }
     }
 
@@ -86,7 +114,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to update guild profile", e)
+            throw toAException(e, "Failed to update guild profile")
         }
     }
 
@@ -103,7 +131,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to fetch guild channels", e)
+            throw toAException(e, "Failed to fetch guild channels")
         }
     }
 
@@ -124,7 +152,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to create channel", e)
+            throw toAException(e, "Failed to create channel")
         }
     }
 
@@ -143,7 +171,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to delete channel", e)
+            throw toAException(e, "Failed to delete channel")
         }
     }
 
@@ -160,7 +188,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to fetch guild roles", e)
+            throw toAException(e, "Failed to fetch guild roles")
         }
     }
 
@@ -177,7 +205,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to set up the guild", e)
+            throw toAException(e, "Failed to set up the guild")
         }
     }
 
@@ -198,7 +226,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild or channel not found for guild with id $guildId")
             }
 
-            throw AUnknownException("Failed to create interface", e)
+            throw toAException(e, "Failed to create interface")
         }
     }
 
@@ -218,7 +246,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild, channel or message not found for guild with id $guildId")
             }
 
-            throw AUnknownException("Failed to update interface", e)
+            throw toAException(e, "Failed to update interface")
         }
     }
 
@@ -239,7 +267,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild or channel not found for guild with id $guildId")
             }
 
-            throw AUnknownException("Failed to move interface", e)
+            throw toAException(e, "Failed to move interface")
         }
     }
 
@@ -259,7 +287,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild with id $guildId not found")
             }
 
-            throw AUnknownException("Failed to delete interface", e)
+            throw toAException(e, "Failed to delete interface")
         }
     }
 
@@ -283,7 +311,7 @@ class BotApiClient(
                 throw ANotFoundException("Guild or channel not found for guild with id $guildId")
             }
 
-            throw AUnknownException("Failed to update the updates channel", e)
+            throw toAException(e, "Failed to update the updates channel")
         }
     }
 }

@@ -75,6 +75,18 @@ class ATooManyRequestsException(
         retryAfterSeconds = retryAfterSeconds,
     )
 
+class AServiceUnavailableException(
+    message: String,
+    retryAfterSeconds: Long,
+    cause: Throwable? = null,
+) : AException(
+        httpStatusCode = 503,
+        errorCode = AErrorCode.SERVICE_UNAVAILABLE,
+        message = message,
+        cause = cause,
+        retryAfterSeconds = retryAfterSeconds,
+    )
+
 class AInsufficientScopeException(
     requiredScope: String,
 ) : AException(

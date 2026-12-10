@@ -16,10 +16,12 @@ import org.springframework.web.ErrorResponse
 import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import space.astro.shared.core.exceptions.AErrorCode
 import space.astro.shared.core.exceptions.AErrorResponse
 import space.astro.shared.core.exceptions.AException
+import space.astro.shared.core.exceptions.AServiceUnavailableException
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.exc.UnrecognizedPropertyException
 import tools.jackson.databind.json.JsonMapper
@@ -39,7 +41,13 @@ class ControllersExceptionHandler(
     )
 
     @ExceptionHandler(Exception::class)
-    fun handleException(thrown: Exception): ResponseEntity<AErrorResponse> {
+    fun handleException(thrown: Exception): ResponseEntity<AErrorResponse>? {
+        // the client disconnected, so the response can't be written anyway
+        if (generateSequence<Throwable>(thrown) { it.cause }.any { it is AsyncRequestNotUsableException }) {
+            log.debug { "Client disconnected before the response was written: ${thrown.message}" }
+            return null
+        }
+
         // SpEL (@PreAuthorize) wraps the exceptions thrown by the beans it invokes
         val e =
             generateSequence<Throwable>(thrown) { it.cause }
@@ -48,7 +56,9 @@ class ControllersExceptionHandler(
                 ?.cause as? Exception
                 ?: thrown
         val r = resolve(e)
-        if (r.status >= HttpStatus.INTERNAL_SERVER_ERROR.value()) {
+        if (e is AServiceUnavailableException) {
+            log.warn { "API request failed: ${e.cause?.message ?: e.message}" }
+        } else if (r.status >= HttpStatus.INTERNAL_SERVER_ERROR.value()) {
             log.error(e) { "API request failed" }
         }
         return ResponseEntity
@@ -125,7 +135,7 @@ class ControllersExceptionHandler(
     ) {
         if (response.isCommitted) throw e
 
-        val error = handleException(e)
+        val error = handleException(e) ?: return
         response.resetBuffer()
         response.status = error.statusCode.value()
         error.headers.forEach { name, values ->
