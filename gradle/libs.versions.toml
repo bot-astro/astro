@@ -110,7 +110,6 @@ jackson-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 
 # Concurrency
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor", version.ref = "coroutines" }
 
 # Security
 jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
@@ -145,8 +144,7 @@ serialization=[
     "jackson-kotlin"
 ]
 coroutines=[
-    "coroutines-core",
-    "coroutines-reactor"
+    "coroutines-core"
 ]
 logging=[
     "kotlin-logging",

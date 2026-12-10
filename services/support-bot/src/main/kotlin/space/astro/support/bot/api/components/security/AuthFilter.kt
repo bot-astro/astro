@@ -20,11 +20,6 @@ import space.astro.support.bot.properties.SupportBotApiProperties
 class AuthFilter(
     private val supportBotApiProperties: SupportBotApiProperties,
 ) : OncePerRequestFilter() {
-    // suspend controllers complete through an async dispatch, which the security filter chain authorizes again
-    override fun shouldNotFilterAsyncDispatch() = false
-
-    override fun shouldNotFilterErrorDispatch() = false
-
     override fun doFilterInternal(
         request: HttpServletRequest,
         response: HttpServletResponse,
